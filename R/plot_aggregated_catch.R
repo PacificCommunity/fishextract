@@ -46,6 +46,11 @@ plot_aggregated_catch <- function(
   lim_buffer = 0.1,
   water_fill = "white"
 ) {
+  warning(
+    "This function will soon be depreciated. It will be replaced by the more general `plot_aggregate()` function. 
+    Which by default behaves the same as this function, but with the added ability to add an alternative colour variable (e.g., an effort column)."
+  )
+
   if (is.null(xlim) || is.null(ylim)) {
     lond_360_range <- range(lon_to_360(aggregated_data$lond), na.rm = TRUE)
     latd_range <- range(aggregated_data$latd, na.rm = TRUE)
