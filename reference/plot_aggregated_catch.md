@@ -82,8 +82,12 @@ agg_catch <- get_aggregated_catch(year = 2020:2023, species = c("YFT", "SKJ"))
 #> ✖ Can't open lib 'SQL Server' : file not found
 #> ℹ From nanodbc/nanodbc.cpp:1187.
 plot_aggregated_catch(agg_catch)
+#> Warning: This function will soon be depreciated. It will be replaced by the more general `plot_aggregate()` function. 
+#>     Which by default behaves the same as this function, but with the added ability to add an alternative colour variable (e.g., an effort column).
 #> Error: object 'agg_catch' not found
 plot_aggregated_catch(agg_catch, colour_by = SP_CODE, facet_by = year)
+#> Warning: This function will soon be depreciated. It will be replaced by the more general `plot_aggregate()` function. 
+#>     Which by default behaves the same as this function, but with the added ability to add an alternative colour variable (e.g., an effort column).
 #> Error: object 'agg_catch' not found
 
 ```
