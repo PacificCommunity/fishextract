@@ -27,7 +27,6 @@
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/db_connection.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/db_query.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/db_summary.html</loc></url>
-<url><loc>https://pacificcommunity.github.io/fishextract/reference/dot-mapping_polygons_lookup.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/dot-mapping_text_lookup.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/get_ace.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/get_aggregated_catch.html</loc></url>
@@ -51,6 +50,7 @@
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/lookup_length_codes.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/lookup_species.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/lookup_weight_codes.html</loc></url>
+<url><loc>https://pacificcommunity.github.io/fishextract/reference/plot_aggregate.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/plot_aggregated_catch.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/plot_assessment_region.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/plot_logbook_coverage.html</loc></url>

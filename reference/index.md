@@ -58,6 +58,8 @@
   : Look up the species names given the species codes
 - [`lookup_weight_codes()`](https://pacificcommunity.github.io/fishextract/reference/lookup_weight_codes.md)
   : Look up the weight measurement codes
+- [`plot_aggregate()`](https://pacificcommunity.github.io/fishextract/reference/plot_aggregate.md)
+  : Plot aggregated catch as scatterpies on a Pacific basemap
 - [`plot_aggregated_catch()`](https://pacificcommunity.github.io/fishextract/reference/plot_aggregated_catch.md)
   : Plot aggregated catch as scatterpies on a Pacific basemap
 - [`plot_assessment_region()`](https://pacificcommunity.github.io/fishextract/reference/plot_assessment_region.md)
