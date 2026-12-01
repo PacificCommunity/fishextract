@@ -31,7 +31,7 @@
   if (is.null(breaks)) {
     max_total <- pie_data |>
       dplyr::summarise(
-        total_catch = sum(.data$sum_catch_mt),
+        total_catch = sum(.data$yval),
         .by = dplyr::all_of(setdiff(group_vars, colour_var))
       ) |>
       dplyr::pull(.data$total_catch) |>
