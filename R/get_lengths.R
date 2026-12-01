@@ -17,13 +17,13 @@ get_lengths <- function(
   glue::glue(
     "
   SELECT 
-    FLAG_ID AS FLAG_CODE, 
-    FLEET_ID AS FLEET_CODE,
+    FLAG_ID AS flag_code, 
+    FLEET_ID AS fleet_code,
     LAT_SHORT,
     LON_SHORT,
-    GR AS GEAR_CODE, 
-    SP_ID AS SP_CODE, 
-    YR AS YY, 
+    GR AS gear_code, 
+    SP_ID AS species_code, 
+    YR AS year, 
     MON AS month,
     LEN_ID AS length_code,
     LEN AS length_bin,
@@ -41,5 +41,11 @@ get_lengths <- function(
   "
   ) |>
     db_query() |>
-    dplyr::mutate(data_source = "length_frequency")
+    dplyr::mutate(data_source = "length_frequency") |>
+    dplyr::mutate(
+      lat = coord_as_decimal(LAT_SHORT),
+      lon360 = coord_as_decimal(LON_SHORT),
+      .after = "fleet_code"
+    ) |>
+    dplyr::select(-c(LAT_SHORT, LON_SHORT))
 }

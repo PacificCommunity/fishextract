@@ -17,13 +17,13 @@ get_weights <- function(
   glue::glue(
     "
   SELECT 
-    FLAG_ID AS FLAG_CODE, 
-    FLEET_ID AS FLEET_CODE,
+    FLAG_ID AS flag_code, 
+    FLEET_ID AS fleet_code,
     LAT_SHORT,
     LON_SHORT,
-    GR AS GEAR_CODE, 
-    SP_ID AS SP_CODE, 
-    YR AS YY, 
+    GR AS gear_code, 
+    SP_ID AS sp_code, 
+    YR AS year, 
     MON AS month,
     WT AS weight_bin,
     FREQ AS n,
@@ -40,5 +40,11 @@ get_weights <- function(
   "
   ) |>
     db_query() |>
-    dplyr::mutate(data_source = "weight_frequency")
+    dplyr::mutate(data_source = "weight_frequency") |>
+    dplyr::mutate(
+      lat = coord_as_decimal(LAT_SHORT),
+      lon360 = coord_as_decimal(LON_SHORT),
+      .after = "fleet_code"
+    ) |>
+    dplyr::select(-c(LAT_SHORT, LON_SHORT))
 }
