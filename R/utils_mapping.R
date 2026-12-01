@@ -339,3 +339,22 @@ add_shading <- function(plot, type, fill = "red", alpha = 0.2) {
 #' @return Numeric vector of longitudes in 0-360 format.
 #' @export
 lon_to_360 <- function(lon) lon %% 360
+
+
+#' Convert coordinate strings to decimal degrees
+#'
+#' This function will automatically detect latiude (presence of N or S), or longitude (presence of E or W),
+#' and convert accordingly. Longitude is outputed on the 0 to 360 degree scale.
+#'
+#' @param x chr vector. E.g., "00N" or "155E" to be converted to decimal
+#' @export
+coord_as_decimal <- function(x) {
+  digits <- stringr::str_extract_all(x, "\\d+") |> as.numeric()
+  direction <- stringr::str_extract_all(x, "[A-Za-z]+") |> toupper()
+
+  dplyr::case_when(
+    direction == "E" ~ lon_to_360(digits * -1),
+    direction == "S" ~ digits * -1,
+    direction %in% c("N", "W") ~ digits
+  )
+}
