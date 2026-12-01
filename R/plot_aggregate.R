@@ -73,9 +73,12 @@ plot_aggregate <- function(
   }
 
   # calculate the lat-offset
-  unique_lats <- sort(unique(aggregated_data$latd))
-  latlon_gaps <- min(unique_lats - dplyr::lag(unique_lats, 1), na.rm = TRUE)
-  latlon_offset <- latlon_gaps / 2
+  .grid_res <- function(x) {
+    min(diff(sort(unique(x))), na.rm = TRUE)
+  }
+  lat_res <- .grid_res(aggregated_data$latd)
+  lon_res <- .grid_res(aggregated_data$lond)
+  latlon_offset <- lat_res / 2
 
   fill_values <- if (has_colour) lookup_colour(colour_var) else NULL
   fill_labels <- if (has_colour) label_lookup(colour_var) else NULL
@@ -163,18 +166,30 @@ plot_aggregate <- function(
   } else {
     # if no colour is suggested then we can do tile plot rather than the pie chart
     # (which i think is a little ugly anyway)
-    rect_layer <-
-      ggplot2::geom_raster(
+    tile_layer <-
+      ggplot2::geom_tile(
         mapping = ggplot2::aes(
-          x = .data$lond_360 + latlon_offset,
-          y = .data$latd + latlon_offset,
+          x = .data$lond_360 + lon_res / 2,
+          y = .data$latd + lat_res / 2,
           fill = .data$total_yval
         ),
         data = pie_data,
+        width = lon_res,
+        height = lat_res,
         inherit.aes = FALSE
       )
+    # rect_layer <-
+    #   ggplot2::geom_raster(
+    #     mapping = ggplot2::aes(
+    #       x = .data$lond_360 + latlon_offset,
+    #       y = .data$latd + latlon_offset,
+    #       fill = .data$total_yval
+    #     ),
+    #     data = pie_data,
+    #     inherit.aes = FALSE
+    #   )
 
-    p$layers <- append(p$layers, list(rect_layer), after = 0)
+    p$layers <- append(p$layers, list(tile_layer), after = 0)
 
     p <-
       p +
