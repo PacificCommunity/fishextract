@@ -282,6 +282,8 @@ catch_data |>
   : Calculate logbook reporting coverage against ACE catch estimates
 - [`catcheffort_byregion()`](https://pacificcommunity.github.io/fishextract/reference/catcheffort_byregion.md)
   : Aggregate catch and effort by assessment region
+- [`coord_as_decimal()`](https://pacificcommunity.github.io/fishextract/reference/coord_as_decimal.md)
+  : Convert coordinate strings to decimal degrees
 - [`db_connection()`](https://pacificcommunity.github.io/fishextract/reference/db_connection.md)
   : Connect to the database
 - [`db_query()`](https://pacificcommunity.github.io/fishextract/reference/db_query.md)
