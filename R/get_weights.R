@@ -22,7 +22,7 @@ get_weights <- function(
     LAT_SHORT,
     LON_SHORT,
     GR AS gear_code, 
-    SP_ID AS sp_code, 
+    SP_ID AS species_code, 
     YR AS year, 
     MON AS month,
     WT AS weight_bin,
