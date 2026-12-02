@@ -20,39 +20,28 @@
 #' @importFrom rlang .data
 .build_size_legend_geom <- function(
   pie_data,
-  group_vars,
-  colour_var, # plain string or NULL, not a quosure
   x0,
   y0,
   breaks = NULL,
   pie_radius = 1,
   spacing = 3
 ) {
-  if (is.null(breaks)) {
-    max_total <- pie_data |>
-      dplyr::summarise(
-        total_catch = sum(.data$yval),
-        .by = dplyr::all_of(setdiff(group_vars, colour_var))
-      ) |>
-      dplyr::pull(.data$total_catch) |>
-      max()
-
-    breaks <- scales::extended_breaks(n = 3)(c(0, max_total))
-    breaks <- breaks[breaks > 0]
-  }
+  breaks <- breaks %||%
+    scales::extended_breaks(n = 3)(c(0, max(pie_data$total_yval)))
+  breaks <- breaks[breaks > 0]
 
   legend_data <- tibble::tibble(catch = sort(breaks, decreasing = TRUE)) |>
     dplyr::mutate(
-      r = sqrt(.data$catch) / 150 * pie_radius,
+      r = sqrt(catch) / 150 * pie_radius,
       x0 = x0,
-      y_centre = y0 + .data$r,
-      y_top = y0 + 2 * .data$r,
-      x_lead = x0 + max(.data$r) + spacing
+      y_centre = y0 + r,
+      y_top = y0 + 2 * r,
+      x_lead = x0 + max(r) + spacing
     )
 
   list(
     ggforce::geom_circle(
-      ggplot2::aes(x0 = .data$x0, y0 = .data$y_centre, r = .data$r),
+      ggplot2::aes(x0 = x0, y0 = y_centre, r = r),
       data = legend_data,
       fill = "grey70",
       colour = "black",
@@ -60,22 +49,13 @@
       inherit.aes = FALSE
     ),
     ggplot2::geom_segment(
-      ggplot2::aes(
-        x = .data$x0,
-        y = .data$y_top,
-        xend = .data$x_lead,
-        yend = .data$y_top
-      ),
+      ggplot2::aes(x = x0, y = y_top, xend = x_lead, yend = y_top),
       data = legend_data,
       linewidth = 0.2,
       inherit.aes = FALSE
     ),
     ggplot2::geom_text(
-      ggplot2::aes(
-        x = .data$x_lead + 0.5,
-        y = .data$y_top,
-        label = scales::comma(.data$catch)
-      ),
+      ggplot2::aes(x = x_lead + 0.5, y = y_top, label = scales::comma(catch)),
       data = legend_data,
       hjust = 0,
       size = 3,

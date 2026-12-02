@@ -26,6 +26,8 @@
 #'   to `c(-62, 60)`.
 #' @param lim_buffer Numeric. Buffer around the outermost data points. Defaults to `0.1`.
 #' @param water_fill Character string. Fill colour of the water.
+#' @param var_lab Character string. Title of the legend (Optional).
+#' @param cell_size Numeric. Gridcell size in degrees. If NULL it is inferred from the data
 #'
 #' @return A `ggplot` object.
 #'
@@ -48,15 +50,22 @@ plot_aggregate <- function(
   ylim = NULL,
   lim_buffer = 0.1,
   water_fill = "white",
-  var_lab = NULL
+  var_lab = NULL,
+  cell_size = NULL
 ) {
-  if (is.null(xlim) || is.null(ylim)) {
-    lond_360_range <- range(lon_to_360(aggregated_data$lond), na.rm = TRUE)
-    latd_range <- range(aggregated_data$latd, na.rm = TRUE)
-    xlim <- xlim %||%
-      (lond_360_range + c(-1, 1) * lim_buffer * diff(lond_360_range))
-    ylim <- ylim %||% (latd_range + c(-1, 1) * lim_buffer * diff(latd_range))
+  .pad_range <- function(x, buffer, min_width = 20) {
+    rng <- range(x, na.rm = TRUE)
+    rng + c(-1, 1) * buffer * max(diff(rng), min_width)
   }
+
+  # smallest gap between unique values, or 1 degree if there is only one value
+  .grid_res <- function(x) {
+    res <- suppressWarnings(min(diff(sort(unique(x)))))
+    if (is.finite(res)) res else 1
+  }
+
+  xlim <- xlim %||% .pad_range(lon_to_360(aggregated_data$lond), lim_buffer)
+  ylim <- ylim %||% .pad_range(aggregated_data$latd, lim_buffer)
 
   # legend position
   x0 <- max(xlim) - 0.2 * diff(xlim)
@@ -65,71 +74,53 @@ plot_aggregate <- function(
   facet_by <- rlang::enquo(facet_by)
   colour_by <- rlang::enquo(colour_by)
   has_colour <- !rlang::quo_is_null(colour_by)
-  colour_var <- if (has_colour) rlang::as_name(colour_by) else NULL
-  facet_var <- if (!rlang::quo_is_null(facet_by)) {
-    rlang::as_name(facet_by)
-  } else {
-    NULL
-  }
+  colour_var <- if (has_colour) rlang::as_name(colour_by)
+  facet_var <- if (!rlang::quo_is_null(facet_by)) rlang::as_name(facet_by)
 
-  # calculate the lat-offset
-  .grid_res <- function(x) {
-    min(diff(sort(unique(x))), na.rm = TRUE)
-  }
-  lat_res <- .grid_res(aggregated_data$latd)
-  lon_res <- .grid_res(aggregated_data$lond)
-  latlon_offset <- lat_res / 2
+  cell_size <- cell_size %||% .grid_res(aggregated_data$latd)
+  offset <- cell_size / 2
 
-  fill_values <- if (has_colour) lookup_colour(colour_var) else NULL
-  fill_labels <- if (has_colour) label_lookup(colour_var) else NULL
+  fill_values <- if (has_colour) lookup_colour(colour_var)
+  fill_labels <- if (has_colour) label_lookup(colour_var)
 
-  lookup_title <-
-    c(
-      "sum_catch_mt" = "Total catch (mt)",
-      "hhooks" = "# Hooks",
-      "days" = "# days",
-      "sets" = "# sets"
-    )
-
-  variable_label <-
-    var_lab %||%
-    lookup_title[var]
-
-  group_vars <- c(
-    "latd",
-    "lond",
-    if (has_colour) colour_var,
-    if (!is.null(facet_var)) facet_var
+  lookup_title <- c(
+    "sum_catch_mt" = "Total catch (mt)",
+    "hhooks" = "# Hooks",
+    "days" = "# days",
+    "sets" = "# sets"
   )
+  variable_label <- var_lab %||% unname(lookup_title[var])
+
+  group_vars <- c("latd", "lond", colour_var, facet_var)
   pie_vars <- setdiff(group_vars, colour_var)
 
   pie_data <-
     aggregated_data |>
+    dplyr::filter(is.finite(latd), is.finite(lond)) |>
     dplyr::summarise(
-      yval = sum(.data[[var]]),
+      yval = sum(.data[[var]], na.rm = TRUE),
       .by = dplyr::all_of(group_vars)
     ) |>
     dplyr::filter(yval > 0) |>
-    dplyr::mutate(lond_360 = lon_to_360(.data$lond)) |>
     dplyr::mutate(
+      lond_360 = lon_to_360(lond),
       total_yval = sum(yval),
       r = sqrt(total_yval) / 150,
       prop = yval / total_yval,
-      end = cumsum(.data$prop) * 2 * pi,
-      start = dplyr::lag(.data$end, default = 0),
-      .by = setdiff(group_vars, colour_var)
+      end = cumsum(prop) * 2 * pi,
+      start = dplyr::lag(end, default = 0),
+      .by = dplyr::all_of(pie_vars)
     ) |>
-    dplyr::arrange(
-      dplyr::desc(.data$r),
-      dplyr::pick(dplyr::all_of(pie_vars))
-    ) |>
+    dplyr::arrange(dplyr::desc(r), dplyr::pick(dplyr::all_of(pie_vars))) |>
     dplyr::mutate(draw_id = dplyr::row_number())
 
-  # auto calculate the pie radius if it isn't provided (is NULl)
-  if (is.null(pie_radius)) {
-    target_r <- 0.04 * min(diff(xlim), diff(ylim))
-    pie_radius <- target_r / max(pie_data$r, na.rm = TRUE)
+  if (nrow(pie_data) == 0) {
+    cli::cli_abort("No rows with `{var}` > 0 to plot.")
   }
+
+  # auto-calculate the pie radius if it isn't provided
+  pie_radius <- pie_radius %||%
+    (0.04 * min(diff(xlim), diff(ylim)) / max(pie_data$r))
 
   p <- plot_pacific(xlim = xlim, ylim = ylim, water_fill = water_fill)
 
@@ -138,14 +129,14 @@ plot_aggregate <- function(
       p +
       ggforce::geom_arc_bar(
         mapping = ggplot2::aes(
-          x0 = .data$lond_360 + latlon_offset,
-          y0 = .data$latd + latlon_offset,
+          x0 = lond_360 + offset,
+          y0 = latd + offset,
           r0 = 0,
-          r = .data$r * pie_radius,
-          start = .data$start,
-          end = .data$end,
+          r = r * pie_radius,
+          start = start,
+          end = end,
           fill = !!colour_by,
-          group = .data$draw_id
+          group = draw_id
         ),
         data = pie_data,
         colour = "black",
@@ -155,68 +146,45 @@ plot_aggregate <- function(
       ) +
       .build_size_legend_geom(
         pie_data,
-        group_vars,
-        colour_var = colour_var,
         x0 = x0,
         y0 = y0,
-        breaks = NULL,
         pie_radius = pie_radius
       ) +
       ggplot2::labs(fill = NULL)
+
+    if (!is.null(fill_values)) {
+      p <-
+        p +
+        ggplot2::scale_fill_manual(
+          values = fill_values,
+          labels = fill_labels %||% ggplot2::waiver()
+        )
+    }
   } else {
-    # if no colour is suggested then we can do tile plot rather than the pie chart
-    # (which i think is a little ugly anyway)
     tile_layer <-
       ggplot2::geom_tile(
         mapping = ggplot2::aes(
-          x = .data$lond_360 + lon_res / 2,
-          y = .data$latd + lat_res / 2,
-          fill = .data$total_yval
+          x = lond_360 + offset,
+          y = latd + offset,
+          fill = total_yval
         ),
         data = pie_data,
-        width = lon_res,
-        height = lat_res,
+        width = cell_size,
+        height = cell_size,
         inherit.aes = FALSE
       )
-    # rect_layer <-
-    #   ggplot2::geom_raster(
-    #     mapping = ggplot2::aes(
-    #       x = .data$lond_360 + latlon_offset,
-    #       y = .data$latd + latlon_offset,
-    #       fill = .data$total_yval
-    #     ),
-    #     data = pie_data,
-    #     inherit.aes = FALSE
-    #   )
 
+    # draw tiles beneath the land layers
     p$layers <- append(p$layers, list(tile_layer), after = 0)
 
     p <-
       p +
       ggplot2::scale_fill_viridis_c(
         name = variable_label,
-        labels = scales::label_number(
-          scale_cut = scales::cut_short_scale(),
-          trans = "log"
-        )
+        transform = "log10",
+        labels = scales::label_number(scale_cut = scales::cut_short_scale())
       )
   }
 
-  if (has_colour && !is.null(fill_values)) {
-    p <-
-      p +
-      ggplot2::scale_fill_manual(
-        values = fill_values,
-        labels = fill_labels %||% ggplot2::waiver()
-      )
-  }
-
-  p <-
-    p |>
-    .add_optional_facet(
-      facet_by = facet_var,
-      facet_scales = "fixed"
-    )
-
-  return(p)
+  .add_optional_facet(p, facet_by = facet_var, facet_scales = "fixed")
 }
