@@ -1,4 +1,3 @@
-#' @inheritParams plot_aggregate
 #' @rdname plot_aggregate
 #' @export
 plot_aggregated_catch <- function(

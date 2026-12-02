@@ -33,7 +33,7 @@
 #' @param show_plot Logical. If `TRUE`, prints a map of the aggregated catch
 #'   overlaid with the assessment regions before aggregating. Defaults to
 #'   `FALSE`.
-#' @param ... Additional arguments passed to [plot_aggregated_catch()] when
+#' @param ... Additional arguments passed to [plot_aggregate()] when
 #'   `show_plot = TRUE`, for example `facet_by = GEAR_CODE`. Ignored otherwise.
 #'
 #' @return A tibble with one row per combination of `region_id`, `SP_CODE` and
@@ -84,7 +84,7 @@ catcheffort_byregion <- function(
   if (show_plot) {
     print(plot_assessment_region(
       assessment_region,
-      plot = plot_aggregated_catch(catcheffort, ...)
+      plot = plot_aggregate(catcheffort, ...)
     ))
   }
 

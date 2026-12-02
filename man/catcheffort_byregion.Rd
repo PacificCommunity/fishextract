@@ -29,7 +29,7 @@ to \code{\link[sf:st_as_sf]{sf::st_as_sf()}}. Defaults to \code{4326} (WGS 84).}
 overlaid with the assessment regions before aggregating. Defaults to
 \code{FALSE}.}
 
-\item{...}{Additional arguments passed to \code{\link[=plot_aggregated_catch]{plot_aggregated_catch()}} when
+\item{...}{Additional arguments passed to \code{\link[=plot_aggregate]{plot_aggregate()}} when
 \code{show_plot = TRUE}, for example \code{facet_by = GEAR_CODE}. Ignored otherwise.}
 }
 \value{
