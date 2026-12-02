@@ -349,12 +349,9 @@ lon_to_360 <- function(lon) lon %% 360
 #' @param x chr vector. E.g., "00N" or "155E" to be converted to decimal
 #' @export
 coord_as_decimal <- function(x) {
-  digits <- stringr::str_extract_all(x, "\\d+") |> as.numeric()
-  direction <- stringr::str_extract_all(x, "[A-Za-z]+") |> toupper()
+  x <- stringr::str_to_upper(x)
+  value <- as.numeric(stringr::str_extract(x, "\\d+(\\.\\d+)?"))
+  sign <- c(N = 1, E = 1, S = -1, W = -1)[stringr::str_extract(x, "[NSEW]")]
 
-  dplyr::case_when(
-    direction == "E" ~ lon_to_360(digits * -1),
-    direction == "S" ~ digits * -1,
-    direction %in% c("N", "W") ~ digits
-  )
+  unname(value * sign)
 }

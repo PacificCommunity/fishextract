@@ -43,7 +43,7 @@ get_weights <- function(
     dplyr::mutate(data_source = "weight_frequency") |>
     dplyr::mutate(
       lat = coord_as_decimal(LAT_SHORT),
-      lon360 = coord_as_decimal(LON_SHORT),
+      lon360 = coord_as_decimal(LON_SHORT) |> lon_to_360(),
       .after = "fleet_code"
     ) |>
     dplyr::select(-c(LAT_SHORT, LON_SHORT))
