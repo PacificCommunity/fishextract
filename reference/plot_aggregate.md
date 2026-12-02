@@ -20,7 +20,20 @@ plot_aggregate(
   ylim = NULL,
   lim_buffer = 0.1,
   water_fill = "white",
-  var_lab = NULL
+  var_lab = NULL,
+  cell_size = NULL
+)
+
+plot_aggregated_catch(
+  aggregated_data,
+  colour_by = NULL,
+  facet_by = NULL,
+  pie_radius = NULL,
+  alpha = 1,
+  xlim = NULL,
+  ylim = NULL,
+  lim_buffer = 0.1,
+  water_fill = "white"
 )
 ```
 
@@ -77,7 +90,12 @@ plot_aggregate(
 
 - var_lab:
 
-  A string to indicate the title used in the legend
+  Character string. Title of the legend (Optional).
+
+- cell_size:
+
+  Numeric. Gridcell size in degrees. If NULL it is inferred from the
+  data
 
 ## Value
 

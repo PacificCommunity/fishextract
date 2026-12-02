@@ -48,7 +48,7 @@ catcheffort_byregion(
 - ...:
 
   Additional arguments passed to
-  [`plot_aggregated_catch()`](https://pacificcommunity.github.io/fishextract/reference/plot_aggregated_catch.md)
+  [`plot_aggregate()`](https://pacificcommunity.github.io/fishextract/reference/plot_aggregate.md)
   when `show_plot = TRUE`, for example `facet_by = GEAR_CODE`. Ignored
   otherwise.
 

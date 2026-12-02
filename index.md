@@ -118,7 +118,7 @@ get_n_vessels(year = 2000:2025, flag = list_flags("WPEA")) |> plot_timeseries(co
 ``` r
 
 get_aggregated_catch(in_wcpfc = TRUE, flag = "ID", year = 2020:2025, gear = "S") |>
-  plot_aggregated_catch(
+  plot_aggregate(
     pie_radius = 3,
     alpha = 0.7,
     colour_by = SP_CODE,
@@ -135,7 +135,7 @@ get_aggregated_catch(
   flag = list_flags("WPEA"),
   gear = c("H", "K")
 ) |>
-  plot_aggregated_catch(
+  plot_aggregate(
     pie_radius = 2,
     alpha = 0.7,
     colour_by = SP_CODE,
