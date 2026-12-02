@@ -9,7 +9,6 @@
 #' @param aggregated_data A data frame of catch data with, at minimum,
 #'   `latd`, `lond` and `sum_catch_mt` columns.
 #' @param var A string to indicate the column used for plotting
-#' @param var_lab A string to indicate the title used in the legend
 #' @param colour_by <[`data-masked`][rlang::args_data_masking]> Column used
 #'   to fill and split each pie into wedges (e.g. species code). Set to
 #'   `NULL` to omit colour splitting and plot single-colour pies.
@@ -27,7 +26,7 @@
 #' @param lim_buffer Numeric. Buffer around the outermost data points. Defaults to `0.1`.
 #' @param water_fill Character string. Fill colour of the water.
 #' @param var_lab Character string. Title of the legend (Optional).
-#' @param cell_size Numeric. Gridcell size in degrees. If NULL it is inferred from the data
+#' @param cell_size Numeric. Gridcell size in degrees.
 #'
 #' @return A `ggplot` object.
 #'
@@ -51,20 +50,16 @@ plot_aggregate <- function(
   lim_buffer = 0.1,
   water_fill = "white",
   var_lab = NULL,
-  cell_size = NULL
+  cell_size = 5
 ) {
-  # smallest gap between unique values, or 1 degree if there is only one value
-  .grid_res <- function(x) {
-    res <- suppressWarnings(min(diff(sort(unique(x)))))
-    if (is.finite(res)) res else 1
+  if (!is.numeric(cell_size) || length(cell_size) != 1 || cell_size <= 0) {
+    cli::cli_abort("{.arg cell_size} must be a single positive number.")
   }
 
-  cell_size <- cell_size %||% .grid_res(aggregated_data$latd)
-  offset <- cell_size / 2
-
   .pad_range <- function(x, buffer, min_width = 20) {
-    rng <- range(x, na.rm = TRUE)
-    rng + c(-cell_size, cell_size) * buffer * max(diff(rng), min_width)
+    rng <- range(x, finite = TRUE)
+    pad <- buffer * max(diff(rng), min_width)
+    c(rng[1] - pad, rng[2] + cell_size + pad)
   }
 
   xlim <- xlim %||%
@@ -119,12 +114,11 @@ plot_aggregate <- function(
     cli::cli_abort("No rows with `{var}` > 0 to plot.")
   }
 
-  # auto-calculate the pie radius if it isn't provided
-  pie_radius <- pie_radius %||%
-    (0.04 * min(diff(xlim), diff(ylim)) / max(pie_data$r))
+  auto_scale <- 0.04 * min(diff(xlim), diff(ylim)) / max(pie_data$r)
+  pie_radius <- auto_scale * (pie_radius %||% 1)
 
   p <- plot_pacific(xlim = xlim, ylim = ylim, water_fill = water_fill)
-
+  offset <- cell_size / 2
   if (has_colour) {
     p <-
       p +
