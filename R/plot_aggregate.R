@@ -53,18 +53,22 @@ plot_aggregate <- function(
   var_lab = NULL,
   cell_size = NULL
 ) {
-  .pad_range <- function(x, buffer, min_width = 20) {
-    rng <- range(x, na.rm = TRUE)
-    rng + c(-1, 1) * buffer * max(diff(rng), min_width)
-  }
-
   # smallest gap between unique values, or 1 degree if there is only one value
   .grid_res <- function(x) {
     res <- suppressWarnings(min(diff(sort(unique(x)))))
     if (is.finite(res)) res else 1
   }
 
-  xlim <- xlim %||% .pad_range(lon_to_360(aggregated_data$lond), lim_buffer)
+  cell_size <- cell_size %||% .grid_res(aggregated_data$latd)
+  offset <- cell_size / 2
+
+  .pad_range <- function(x, buffer, min_width = 20) {
+    rng <- range(x, na.rm = TRUE)
+    rng + c(-cell_size, cell_size) * buffer * max(diff(rng), min_width)
+  }
+
+  xlim <- xlim %||%
+    .pad_range(lon_to_360(aggregated_data$lond), lim_buffer)
   ylim <- ylim %||% .pad_range(aggregated_data$latd, lim_buffer)
 
   # legend position
@@ -76,9 +80,6 @@ plot_aggregate <- function(
   has_colour <- !rlang::quo_is_null(colour_by)
   colour_var <- if (has_colour) rlang::as_name(colour_by)
   facet_var <- if (!rlang::quo_is_null(facet_by)) rlang::as_name(facet_by)
-
-  cell_size <- cell_size %||% .grid_res(aggregated_data$latd)
-  offset <- cell_size / 2
 
   fill_values <- if (has_colour) lookup_colour(colour_var)
   fill_labels <- if (has_colour) label_lookup(colour_var)
