@@ -16,7 +16,6 @@ get_aggregated_effort(
   gear = c("L", "S", "T", "P", "O"),
   exclude_flag = NULL,
   exclude_gear = NULL,
-  exclude_species = NULL,
   show_sql = FALSE,
   ...
 )
@@ -57,11 +56,6 @@ get_aggregated_effort(
 - exclude_gear:
 
   Optional character vector of gear codes to exclude. Defaults to
-  `NULL`.
-
-- exclude_species:
-
-  Optional character vector of species codes to exclude. Defaults to
   `NULL`.
 
 - show_sql:
