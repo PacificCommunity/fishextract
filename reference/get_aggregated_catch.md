@@ -12,6 +12,7 @@ get_aggregated_catch(
   in_wcpfc = TRUE,
   year = NULL,
   flag = NULL,
+  fleet = NULL,
   gear = NULL,
   species = NULL,
   group_species = FALSE,
@@ -40,6 +41,11 @@ get_aggregated_catch(
 
   Optional character vector of flag codes to include. Defaults to `NULL`
   (all flags).
+
+- fleet:
+
+  Optional character vector of fleet codes to include. Defaults to
+  `NULL` (all fleets).
 
 - gear:
 

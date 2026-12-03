@@ -21,7 +21,7 @@ plot_aggregate(
   lim_buffer = 0.1,
   water_fill = "white",
   var_lab = NULL,
-  cell_size = NULL
+  cell_size = 5
 )
 
 plot_aggregated_catch(
@@ -94,8 +94,7 @@ plot_aggregated_catch(
 
 - cell_size:
 
-  Numeric. Gridcell size in degrees. If NULL it is inferred from the
-  data
+  Numeric. Gridcell size in degrees.
 
 ## Value
 

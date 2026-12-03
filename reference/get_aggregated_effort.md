@@ -12,6 +12,7 @@ get_aggregated_effort(
   in_wcpfc = TRUE,
   year = NULL,
   flag = NULL,
+  fleet = NULL,
   gear = c("L", "S", "T", "P", "O"),
   exclude_flag = NULL,
   exclude_gear = NULL,
@@ -37,6 +38,11 @@ get_aggregated_effort(
 
   Optional character vector of flag codes to include. Defaults to `NULL`
   (all flags).
+
+- fleet:
+
+  Optional character vector of fleet codes to include. Defaults to
+  `NULL` (all fleets).
 
 - gear:
 
