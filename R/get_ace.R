@@ -1,52 +1,44 @@
-#' Summarise ACE catch by ocean, flag, gear, species and year
+#' Summarise ACE catch by ocean/EEZ, flag, fleet, gear, species and year
 #'
 #' Queries the ACE database and returns total catch (in metric tonnes),
-#' summed by ocean, flag, gear, species and year. Any filter left as `NULL`
-#' (the default) is not applied, so all values for that field are included.
+#' aggregated in the database. Any filter left as `NULL` is not applied, so
+#' all values for that field are included.
 #'
-#' @param ocean A character vector of ocean codes to filter on (e.g.
-#'   `"WX"`), or `NULL` (default) to include all oceans.
-#' @param flag A character vector of flag codes to filter on (e.g.
-#'   `c("ID", "VN")`), or `NULL` (default) to include all flags.
-#' @param fleet A character vector of fleet codes to filter by.
-#' @param eez A character vector of country codes to filter the EEZ(s) where the fishing has occured.
-#' @param in_archipelagic Logical. If `TRUE` filter for archipelagic waters only.
-#' @param gear A character vector of gear codes to filter on (e.g. `"L"`
-#'   for longline), or `NULL` (default) to include all gears.
-#' @param species A character vector of species codes to filter on (e.g.
-#'   `c("YFT", "SKJ")`), or `NULL` (default) to include all species.
-#' @param year A numeric or character vector of years to filter on (e.g.
-#'   `2024:2025`), or `NULL` (default) to include all years.
-#' @param exclude_flag Optional character vector of flag codes to exclude.
-#'   Defaults to `NULL`.
-#' @param exclude_fleet Optional character vector of fleet codes to exclude.
-#'   Defaults to `NULL`.
-#' @param exclude_gear Optional character vector of gear codes to exclude.
-#'   Defaults to `NULL`.
-#' @param exclude_species Optional character vector of species codes to
-#'   exclude. Defaults to `NULL`.
-#' @param exclude_eez Optional character vector of EEZ codes to exclude. Defaults to `NULL`.
-#' @param group_flags Logical. If `TRUE`, return combined catch across all flags specified. Default = `FALSE`.
-#' @param group_fleets Logical. If `TRUE`, return combined catch across all fleets specified. Default = `TRUE`.
-#' @param group_gears Logical. If `TRUE`, return combined catch across all gears specified. Default = `FALSE`.
-#' @param group_species Logical. If `TRUE`, return combined catch across all species specified. Default = `FALSE`.
-#' @param ungroup_eez Logical. If `TRUE`, ACE will be ungrouped into the EEZs where the catch occured. Default = `FALSE`.
-#' @param show_sql Logical.  If `TRUE`, prints the SQL code used to extract the data.
+#' @param ocean Character vector of ocean codes to filter on (e.g. `"WX"`),
+#'   or `NULL` to include all oceans. Ignored when `ungroup_eez = TRUE`.
+#'   Default = `"WX"`.
+#' @param year Numeric or character vector of years (e.g. `2024:2025`), or
+#'   `NULL` (default) for all years.
+#' @param flag,fleet,gear,species Character vectors of codes to filter on, or
+#'   `NULL` (default) to include all.
+#' @param eez Character vector of EEZ codes to filter on. Only used when
+#'   `ungroup_eez = TRUE`.
+#' @param in_archipelagic Logical. If `TRUE`, keep archipelagic waters only;
+#'   if `FALSE`, exclude them. `NULL` (default) applies no filter. Uses the
+#'   ACE-by-EEZ tables, which involve raising assumptions.
+#' @param exclude_flag,exclude_fleet,exclude_gear,exclude_species,exclude_eez
+#'   Character vectors of codes to exclude. `exclude_eez` is only used when
+#'   `ungroup_eez = TRUE`. Default = `NULL`.
+#' @param group_flags,group_fleets,group_gears,group_species Logical. If
+#'   `TRUE`, catch is combined across all values of that field and the column
+#'   is omitted from the output. Defaults: `group_fleets = TRUE`, others
+#'   `FALSE`.
+#' @param ungroup_eez Logical. If `TRUE`, catch is returned by the EEZ in which
+#'   it occurred (`eez_code`) rather than by ocean. Default = `FALSE`.
+#' @param show_sql Logical. If `TRUE`, prints the SQL used to extract the data.
 #'
-#' @return A [tibble::tibble()] with columns `OCEAN_CODE`, `FLAG_CODE`,
-#'   `GEAR_CODE`, `SP_CODE`, `YY` and `sum_catch_mt`, one row per unique
-#'   combination of ocean, flag, gear, species and year present in the
-#'   (filtered) data. *Note*: if any of the grouping arguements (e.g., `group_species`
-#'   or `group_flags`) are set to `TRUE`, these columns will be omitted from the
-#'   output tibble.
+#' @return A [tibble::tibble()] with one row per unique combination of the
+#'   ungrouped fields. Possible columns are `ocean_code`, `flag_code`,
+#'   `fleet_code`, `eez_code`, `in_arch`, `gear_code`, `species_code` and
+#'   `year`, plus `catch_mt` (catch in metric tonnes) and `data_source`.
+#'   Fields that are grouped (e.g. `group_species = TRUE`) are omitted.
 #'
 #' @details
-#' Assumes `FLAG_CODE` is a column on `ace.A_ACE`. If it instead lives on
-#' `ace.A_ACE_CATCH` or another joined table, update the SQL accordingly.
+#' Assumes `.sql_filter(column, values, exclude = FALSE)` returns a valid SQL
+#' condition for any input, including `NULL` (e.g. `"1 = 1"`).
 #'
 #' @examples
 #' \dontrun{
-#' # Filter on everything
 #' get_ace(
 #'   ocean   = "WX",
 #'   flag    = c("ID", "VN"),
@@ -55,11 +47,12 @@
 #'   year    = 2024:2025
 #' )
 #'
-#' # No filters at all — all oceans, flags, gears, species and years
-#' get_ace()
-#' }
+#' # All oceans, flags, gears, species and years
+#' get_ace(ocean = NULL)
 #'
-#' @importFrom glue glue
+#' # Catch by EEZ, combined across gears
+#' get_ace(ungroup_eez = TRUE, group_gears = TRUE, year = 2024)
+#' }
 #'
 #' @export
 get_ace <- function(
@@ -83,116 +76,109 @@ get_ace <- function(
   ungroup_eez = FALSE,
   show_sql = FALSE
 ) {
-  if ((!is.null(ocean)) & ungroup_eez) {
+  # `missing()` must be checked before `ocean` is used or modified
+  ocean_supplied <- !missing(ocean) && !is.null(ocean)
+
+  # Validate inputs ----
+  stopifnot(
+    rlang::is_bool(group_flags),
+    rlang::is_bool(group_fleets),
+    rlang::is_bool(group_gears),
+    rlang::is_bool(group_species),
+    rlang::is_bool(ungroup_eez),
+    rlang::is_bool(show_sql),
+    is.null(in_archipelagic) || rlang::is_bool(in_archipelagic)
+  )
+
+  if (ungroup_eez && ocean_supplied) {
+    message("Note: `ocean` is ignored when `ungroup_eez = TRUE`.")
+  }
+  if (!ungroup_eez && !(is.null(eez) && is.null(exclude_eez))) {
+    warning("`eez` and `exclude_eez` are ignored when `ungroup_eez = FALSE`.")
+  }
+  if (!is.null(in_archipelagic)) {
     message(
-      "Note: `ocean` argument is ignored when ungrouping by EEZ (i.e., when `ungroup_eez = TRUE`)"
-    )
-  }
-  if ((!ungroup_eez) & (!is.null(eez))) {
-    warning(
-      "`eez` filtering argument is ignored when not ungrouping by EEZ (i.e., when `ungroup_eez = FALSE`) "
-    )
-  }
-  if ((!ungroup_eez) & (!is.null(exclude_eez))) {
-    warning(
-      "`exclude_eez` filtering argument is ignored when not ungrouping by EEZ (i.e., when `ungroup_eez = FALSE`) "
+      "Note: `in_archipelagic` uses the ACE-by-EEZ tables, which involves 
+      raising estimates based on available operational data."
     )
   }
 
-  if (ungroup_eez) {
-    ocean_column <- ""
-    eez_column <- "EEZ_CODE,"
-    eez_abbr <- "_EZ"
-    include_eez <- glue::glue("AND {.sql_filter('EEZ_CODE', eez)}")
-    exclude_eez <- glue::glue(
-      "AND {.sql_filter('EEZ_CODE', exclude_eez, exclude = TRUE)}"
-    )
-  } else {
-    ocean_column <- "OCEAN_CODE,"
-    eez_column <- ""
-    eez_abbr <- ""
-    include_eez <- ""
-    exclude_eez <- ""
+  use_eez_table <- ungroup_eez || !is.null(in_archipelagic)
+  abbr <- if (use_eez_table) "_EZ" else ""
+
+  all_cols <- c(
+    ocean_code = "OCEAN_CODE",
+    flag_code = "FLAG_CODE",
+    fleet_code = "NULLIF(FLEET_CODE, '')",
+    eez_code = "EEZ_CODE",
+    in_arch = "in_arch",
+    gear_code = "GEAR_CODE",
+    species_code = "SP_CODE",
+    year = "YY"
+  )
+  keep <- c(
+    ocean_code = !ungroup_eez,
+    flag_code = !group_flags,
+    fleet_code = !group_fleets,
+    eez_code = ungroup_eez,
+    in_arch = !is.null(in_archipelagic),
+    gear_code = !group_gears,
+    species_code = !group_species,
+    year = TRUE
+  )
+  group_cols <- all_cols[keep]
+
+  select_sql <- paste0(
+    group_cols,
+    " AS ",
+    names(group_cols),
+    collapse = ",\n    "
+  )
+  group_sql <- paste(group_cols, collapse = ",\n    ")
+
+  # Filters (`NULL` inputs are handled by `.sql_filter()`) ----
+  arch <- if (!is.null(in_archipelagic)) {
+    if (in_archipelagic) "T" else "F"
   }
 
-  if ((!is.null(in_archipelagic))) {
-    message(
-      "Note: When specifying the `in_archipelagic` (in archipelagic waters) argument, the ACE by EEZ database is used. This involves some raising estimates, and associated assumptions, based on available operational data."
-    )
-    # make sure we are using the ACE_EZ database
-    eez_abbr <- "_EZ"
-    arch <- ifelse(in_archipelagic, "T", "F")
-    arch_column <- "in_arch,"
-  } else {
-    arch_column <- ""
-    arch <- NULL
-  }
+  filters <- c(
+    .sql_filter("OCEAN_CODE", if (!ungroup_eez) ocean),
+    .sql_filter("YY", year),
+    .sql_filter("FLAG_CODE", flag),
+    .sql_filter("FLEET_CODE", fleet),
+    .sql_filter("GEAR_CODE", gear),
+    .sql_filter("SP_CODE", species),
+    .sql_filter("EEZ_CODE", if (ungroup_eez) eez),
+    .sql_filter("in_arch", arch),
+    .sql_filter("FLAG_CODE", exclude_flag, exclude = TRUE),
+    .sql_filter("FLEET_CODE", exclude_fleet, exclude = TRUE),
+    .sql_filter("GEAR_CODE", exclude_gear, exclude = TRUE),
+    .sql_filter("SP_CODE", exclude_species, exclude = TRUE),
+    .sql_filter("EEZ_CODE", if (ungroup_eez) exclude_eez, exclude = TRUE)
+  )
+  where_sql <- paste("AND", filters, collapse = "\n    ")
 
-  sql_query <-
-    glue::glue(
-      "
-  SELECT 
-    {ocean_column}
-    FLAG_CODE, 
-    NULLIF(FLEET_CODE, '') AS FLEET_CODE,
-    {eez_column}
-    {arch_column}
-    GEAR_CODE, 
-    SP_CODE, 
-    YY, 
-    SUM(SP_MT) AS sum_catch_mt
-  FROM ace.A_ACE{eez_abbr} a
-    INNER JOIN ace.A_ACE{eez_abbr}_CATCH c 
-      ON a.ACE{eez_abbr}_ID = c.ACE{eez_abbr}_ID
-  WHERE 1 = 1
-    AND {.sql_filter('OCEAN_CODE', ocean)}
-    AND {.sql_filter('YY', year)}
-    AND {.sql_filter('FLAG_CODE', flag)}
-    AND {.sql_filter('FLEET_CODE', fleet)}
-    AND {.sql_filter('GEAR_CODE', gear)}
-    AND {.sql_filter('SP_CODE', species)}
-    {include_eez}
-    AND {.sql_filter('in_arch', arch)}
-    AND {.sql_filter('FLAG_CODE', exclude_flag, exclude = TRUE)}
-    AND {.sql_filter('FLEET_CODE', exclude_fleet, exclude = TRUE)}
-    AND {.sql_filter('GEAR_CODE', exclude_gear, exclude = TRUE)}
-    AND {.sql_filter('SP_CODE', exclude_species, exclude = TRUE)}
-    {exclude_eez}
-  GROUP BY 
-    {ocean_column}
-    FLAG_CODE, 
-    NULLIF(FLEET_CODE, ''),
-    {eez_column}
-    {arch_column}
-    GEAR_CODE, 
-    SP_CODE, 
-    YY
-  "
-    )
+  # Query ----
+  sql_query <- glue::glue(
+    "
+    SELECT
+      {select_sql},
+      SUM(SP_MT) AS catch_mt
+    FROM ace.A_ACE{abbr} a
+      INNER JOIN ace.A_ACE{abbr}_CATCH c
+        ON a.ACE{abbr}_ID = c.ACE{abbr}_ID
+    WHERE 1 = 1
+      {where_sql}
+    GROUP BY
+      {group_sql}
+    "
+  )
 
   if (show_sql) {
     .clean_sql(sql_query)
   }
 
-  ace_extract <-
-    sql_query |>
+  sql_query |>
     db_query() |>
-    dplyr::mutate(data_source = dplyr::if_else(ungroup_eez, "ace_byEEZ", "ace"))
-
-  drop_cols <- c(
-    if (group_species) "SP_CODE",
-    if (group_flags) "FLAG_CODE",
-    if (group_fleets) "FLEET_CODE",
-    if (group_gears) "GEAR_CODE"
-  )
-
-  if (length(drop_cols) == 0) {
-    return(ace_extract)
-  }
-
-  ace_extract |>
-    dplyr::summarise(
-      sum_catch_mt = sum(.data$sum_catch_mt),
-      .by = -dplyr::all_of(c(drop_cols, "sum_catch_mt"))
-    )
+    dplyr::mutate(data_source = if (use_eez_table) "ace_byEEZ" else "ace")
 }
