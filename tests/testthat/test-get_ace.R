@@ -1,10 +1,5 @@
 test_ocean <- "WX"
-test_year <- 2024
-
-# Replace with your own connection check. A top-level skip skips the whole file.
-skip_if_not(db_available())
-
-# One extract shared by every test, rather than a database call per test
+test_year <- 2022:2024
 ungrouped <- get_ace(ocean = test_ocean, year = test_year)
 
 # Compare a grouped extract against a manual re-sum of the ungrouped one
@@ -25,7 +20,7 @@ expect_grouping_matches <- function(grouped, dropped) {
     )
 
   expect_equal(tidy(grouped), tidy(manual))
-  # Total catch is conserved (no rows silently dropped)
+  # Total catch should be the same in both the grouped and ungrouped
   expect_equal(sum(grouped$catch_mt), sum(ungrouped$catch_mt))
 }
 
@@ -49,7 +44,7 @@ test_that("get_ace returns a well-formed tibble", {
 })
 
 test_that("year filter is enforced by the DB query", {
-  expect_true(all(ungrouped$year == test_year))
+  expect_true(all(ungrouped$year %in% test_year))
 
   years <- c(test_year, test_year + 1)
   out_multi <- get_ace(ocean = test_ocean, year = years)
