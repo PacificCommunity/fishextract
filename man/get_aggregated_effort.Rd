@@ -42,9 +42,6 @@ Defaults to \code{NULL}.}
 
 \item{...}{optional arguments that get passed to \code{db_query()} such as
 the database server and connection}
-
-\item{exclude_species}{Optional character vector of species codes to
-exclude. Defaults to \code{NULL}.}
 }
 \value{
 A data frame with columns \code{FLAG_CODE}, \code{GEAR_CODE}, \code{SP_CODE},

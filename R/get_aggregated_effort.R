@@ -19,8 +19,6 @@
 #'   Defaults to `NULL`.
 #' @param exclude_gear Optional character vector of gear codes to exclude.
 #'   Defaults to `NULL`.
-#' @param exclude_species Optional character vector of species codes to
-#'   exclude. Defaults to `NULL`.
 
 #' @param show_sql Logical.  If `TRUE`, prints the SQL code used to extract the data.
 #' @param ... optional arguments that get passed to `db_query()` such as
