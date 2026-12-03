@@ -45,7 +45,6 @@ get_aggregated_effort <- function(
   gear = c("L", "S", "T", "P", "O"),
   exclude_flag = NULL,
   exclude_gear = NULL,
-  exclude_species = NULL,
   # broad_scale = FALSE,
   show_sql = FALSE,
   ...
@@ -94,7 +93,6 @@ get_aggregated_effort <- function(
     AND {.sql_filter('GEAR_CODE', gear)}
     AND {.sql_filter('FLAG_CODE', exclude_flag, exclude = TRUE)}
     AND {.sql_filter('GEAR_CODE', exclude_gear, exclude = TRUE)}
-    AND {.sql_filter('SP_CODE', exclude_species, exclude = TRUE)}
   GROUP BY 
     FLAG_CODE, 
     NULLIF(FLEET_CODE, ''), 

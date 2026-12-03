@@ -12,7 +12,6 @@ get_aggregated_effort(
   gear = c("L", "S", "T", "P", "O"),
   exclude_flag = NULL,
   exclude_gear = NULL,
-  exclude_species = NULL,
   show_sql = FALSE,
   ...
 )
@@ -39,13 +38,13 @@ Defaults to \code{NULL}.}
 \item{exclude_gear}{Optional character vector of gear codes to exclude.
 Defaults to \code{NULL}.}
 
-\item{exclude_species}{Optional character vector of species codes to
-exclude. Defaults to \code{NULL}.}
-
 \item{show_sql}{Logical.  If \code{TRUE}, prints the SQL code used to extract the data.}
 
 \item{...}{optional arguments that get passed to \code{db_query()} such as
 the database server and connection}
+
+\item{exclude_species}{Optional character vector of species codes to
+exclude. Defaults to \code{NULL}.}
 }
 \value{
 A data frame with columns \code{FLAG_CODE}, \code{GEAR_CODE}, \code{SP_CODE},
