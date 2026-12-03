@@ -11,6 +11,8 @@
 #'   to `NULL` (all years).
 #' @param flag Optional character vector of flag codes to include. Defaults
 #'   to `NULL` (all flags).
+#' @param fleet Optional character vector of fleet codes to include. Defaults
+#'   to `NULL` (all fleets).
 #' @param gear Optional character vector of gear codes to include. Defaults
 #'   to `NULL` (all gears).
 #' @param species Optional character vector of species codes to include.
@@ -42,6 +44,7 @@ get_aggregated_catcheffort <- function(
   in_wcpfc = TRUE,
   year = NULL,
   flag = NULL,
+  fleet = NULL,
   gear = c("L", "S", "T", "P", "O"),
   species = NULL,
   group_species = FALSE,
@@ -74,7 +77,7 @@ get_aggregated_catcheffort <- function(
     MM AS month, 
     CAST(a.latd AS DECIMAL) AS latd, 
     CAST(a.lond AS DECIMAL) AS lond,
-     SUM(SP_MT) AS sum_catch_mt, 
+    SUM(SP_MT) AS sum_catch_mt, 
     {effort_columns_grouping} 
   FROM best.{gear_table}_BEST_AGG_CATCH c
 	  FULL JOIN best.{gear_table}_BEST_AGG a ON a.{gear_table}_BEST_ID = c.{gear_table}_BEST_ID
@@ -82,6 +85,7 @@ get_aggregated_catcheffort <- function(
     AND {.sql_filter('in_wcpfc_area', numeric_if_notnull(in_wcpfc))}
     AND {.sql_filter('YY', year)}
     AND {.sql_filter('FLAG_CODE', flag)}
+    AND {.sql_filter('FLEET_CODE', fleet)}
     AND {.sql_filter('GEAR_CODE', gear)}
     AND {.sql_filter('SP_CODE', species)}
     AND {.sql_filter('FLAG_CODE', exclude_flag, exclude = TRUE)}

@@ -11,6 +11,8 @@
 #'   to `NULL` (all years).
 #' @param flag Optional character vector of flag codes to include. Defaults
 #'   to `NULL` (all flags).
+#' @param fleet Optional character vector of fleet codes to include. Defaults
+#'   to `NULL` (all fleets).
 #' @param gear Optional character vector of gear codes to include. Defaults
 #'   to `NULL` (all gears).
 #' @param species Optional character vector of species codes to include.
@@ -44,6 +46,7 @@ get_aggregated_catch <- function(
   in_wcpfc = TRUE,
   year = NULL,
   flag = NULL,
+  fleet = NULL,
   gear = NULL,
   species = NULL,
   group_species = FALSE,
@@ -94,6 +97,7 @@ get_aggregated_catch <- function(
     AND {.sql_filter('YY', year)}
     AND {.sql_filter('GEAR_CODE', gear)}
     AND {.sql_filter('FLAG_CODE', flag)}
+    AND {.sql_filter('FLEET_CODE', fleet)}
     AND {.sql_filter('SP_CODE', species)}
     AND {.sql_filter('FLAG_CODE', exclude_flag, exclude = TRUE)}
     AND {.sql_filter('GEAR_CODE', exclude_gear, exclude = TRUE)}

@@ -11,6 +11,8 @@
 #'   to `NULL` (all years).
 #' @param flag Optional character vector of flag codes to include. Defaults
 #'   to `NULL` (all flags).
+#' @param fleet Optional character vector of fleet codes to include. Defaults
+#'   to `NULL` (all fleets).
 #' @param gear Optional character vector of gear codes to include. Defaults
 #'   to `NULL` (all gears).
 #' @param exclude_flag Optional character vector of flag codes to exclude.
@@ -39,6 +41,7 @@ get_aggregated_effort <- function(
   in_wcpfc = TRUE,
   year = NULL,
   flag = NULL,
+  fleet = NULL,
   gear = c("L", "S", "T", "P", "O"),
   exclude_flag = NULL,
   exclude_gear = NULL,
@@ -87,6 +90,7 @@ get_aggregated_effort <- function(
     AND {.sql_filter('in_wcpfc_area', numeric_if_notnull(in_wcpfc))}
     AND {.sql_filter('YY', year)}
     AND {.sql_filter('FLAG_CODE', flag)}
+    AND {.sql_filter('FLEET_CODE', fleet)}
     AND {.sql_filter('GEAR_CODE', gear)}
     AND {.sql_filter('FLAG_CODE', exclude_flag, exclude = TRUE)}
     AND {.sql_filter('GEAR_CODE', exclude_gear, exclude = TRUE)}

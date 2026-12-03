@@ -17,7 +17,7 @@ plot_aggregate(
   lim_buffer = 0.1,
   water_fill = "white",
   var_lab = NULL,
-  cell_size = NULL
+  cell_size = 5
 )
 
 plot_aggregated_catch(
@@ -64,7 +64,7 @@ to \code{c(-62, 60)}.}
 
 \item{var_lab}{Character string. Title of the legend (Optional).}
 
-\item{cell_size}{Numeric. Gridcell size in degrees. If NULL it is inferred from the data}
+\item{cell_size}{Numeric. Gridcell size in degrees.}
 }
 \value{
 A \code{ggplot} object.

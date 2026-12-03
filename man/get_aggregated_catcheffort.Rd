@@ -8,6 +8,7 @@ get_aggregated_catcheffort(
   in_wcpfc = TRUE,
   year = NULL,
   flag = NULL,
+  fleet = NULL,
   gear = c("L", "S", "T", "P", "O"),
   species = NULL,
   group_species = FALSE,
@@ -27,6 +28,9 @@ to \code{NULL} (all years).}
 
 \item{flag}{Optional character vector of flag codes to include. Defaults
 to \code{NULL} (all flags).}
+
+\item{fleet}{Optional character vector of fleet codes to include. Defaults
+to \code{NULL} (all fleets).}
 
 \item{gear}{Optional character vector of gear codes to include. Defaults
 to \code{NULL} (all gears).}
