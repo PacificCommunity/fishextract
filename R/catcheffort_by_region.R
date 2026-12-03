@@ -78,6 +78,7 @@ catcheffort_byregion <- function(
   catcheffort,
   assessment_region,
   crs = 4326,
+  cell_size = NULL,
   show_plot = FALSE,
   ...
 ) {
@@ -88,30 +89,66 @@ catcheffort_byregion <- function(
     ))
   }
 
-  unique_lats <- sort(unique(catcheffort$latd))
-  latlon_gaps <- min(unique_lats - dplyr::lag(unique_lats, 1), na.rm = TRUE)
-  latlon_offset <- latlon_gaps / 2
+  cell_size <- cell_size %||% min(diff(sort(unique(catcheffort$latd))))
+  offset <- cell_size / 2
 
-  catcheffort |>
-    dplyr::mutate(
-      lond_offset = .data$lond + latlon_offset,
-      latd_offset = .data$latd + latlon_offset
+  cell_region <-
+    catcheffort |>
+    dplyr::distinct(lond, latd) |>
+    dplyr::mutate(x = lond + offset, y = latd + offset) |>
+    sf::st_as_sf(coords = c("x", "y"), crs = crs) |>
+    sf::st_join(
+      assessment_region["region_id"],
+      join = sf::st_within,
+      left = FALSE
     ) |>
-    sf::st_as_sf(coords = c("lond_offset", "latd_offset"), crs = crs) |>
-    sf::st_join(assessment_region, join = sf::st_within, left = FALSE) |>
-    sf::st_drop_geometry() |>
+    sf::st_drop_geometry()
+
+  # have to make sure that the regions fall along the 5 degree lat-lon cells
+  if (anyDuplicated(cell_region[c("lond", "latd")])) {
+    warning(
+      "Some gridcells fall in more than one region and will be counted in each."
+    )
+  }
+
+  with_region <- dplyr::inner_join(
+    catcheffort,
+    cell_region,
+    by = c("lond", "latd")
+  )
+
+  catch_out <- with_region |>
     dplyr::summarise(
-      sum_catch_mt = sum(.data$sum_catch_mt, na.rm = TRUE),
-      hhooks = sum(.data$hhooks, na.rm = TRUE),
-      VESS_N = sum(.data$VESS_N, na.rm = TRUE),
-      days = sum(.data$days, na.rm = TRUE),
-      sets = sum(.data$sets, na.rm = TRUE),
-      .by = c(.data$region_id, .data$SP_CODE, .data$GEAR_CODE)
+      sum_catch_mt = sum(sum_catch_mt, na.rm = TRUE),
+      .by = c("region_id", "SP_CODE", "GEAR_CODE")
+    )
+
+  # effort repeats across species rows, so keep one row per effort record
+  effort_out <- with_region |>
+    dplyr::distinct(
+      region_id,
+      FLAG_CODE,
+      FLEET_CODE,
+      GEAR_CODE,
+      year,
+      month,
+      lond,
+      latd,
+      hhooks,
+      days,
+      sets
     ) |>
+    dplyr::summarise(
+      dplyr::across(c(hhooks, days, sets), \(x) sum(x, na.rm = TRUE)),
+      .by = c("region_id", "GEAR_CODE")
+    )
+
+  catch_out |>
+    dplyr::left_join(effort_out, by = c("region_id", "GEAR_CODE")) |>
     tidyr::complete(
-      region_id = assessment_region$region_id,
-      .data$SP_CODE,
-      .data$GEAR_CODE,
-      fill = list(sum_catch_mt = 0, hhooks = 0, VESS_N = 0, days = 0, sets = 0)
+      region_id = unique(assessment_region$region_id),
+      SP_CODE,
+      GEAR_CODE,
+      fill = list(sum_catch_mt = 0, hhooks = 0, days = 0, sets = 0)
     )
 }
