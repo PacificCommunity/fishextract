@@ -29,7 +29,7 @@
 #'
 #' @return A [tibble::tibble()] with one row per unique combination of the
 #'   ungrouped fields. Possible columns are `ocean_code`, `flag_code`,
-#'   `fleet_code`, `eez_code`, `in_arch`, `gear_code`, `species_code` and
+#'   `fleet_code`, `eez_code`, `in_arch`, `gear_code`, `sp_code` and
 #'   `year`, plus `catch_mt` (catch in metric tonnes) and `data_source`.
 #'   Fields that are grouped (e.g. `group_species = TRUE`) are omitted.
 #'
@@ -113,7 +113,7 @@ get_ace <- function(
     eez_code = "EEZ_CODE",
     in_arch = "in_arch",
     gear_code = "GEAR_CODE",
-    species_code = "SP_CODE",
+    sp_code = "SP_CODE",
     year = "YY"
   )
   keep <- c(
@@ -123,7 +123,7 @@ get_ace <- function(
     eez_code = ungroup_eez,
     in_arch = !is.null(in_archipelagic),
     gear_code = !group_gears,
-    species_code = !group_species,
+    sp_code = !group_species,
     year = TRUE
   )
   group_cols <- all_cols[keep]

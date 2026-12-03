@@ -32,7 +32,7 @@ test_that("get_ace returns a well-formed tibble", {
       "ocean_code",
       "flag_code",
       "gear_code",
-      "species_code",
+      "sp_code",
       "year",
       "catch_mt",
       "data_source"
@@ -57,7 +57,7 @@ test_that("ocean filter is enforced by the DB query", {
 
 test_that("group_species = TRUE matches manual aggregation", {
   grouped <- get_ace(ocean = test_ocean, year = test_year, group_species = TRUE)
-  expect_grouping_matches(grouped, "species_code")
+  expect_grouping_matches(grouped, "sp_code")
 })
 
 test_that("group_flags = TRUE matches manual aggregation", {
@@ -72,7 +72,7 @@ test_that("grouping several fields at once matches manual aggregation", {
     group_species = TRUE,
     group_flags = TRUE
   )
-  expect_grouping_matches(grouped, c("species_code", "flag_code"))
+  expect_grouping_matches(grouped, c("sp_code", "flag_code"))
 })
 
 test_that("a gear filter returns exactly the matching rows", {
