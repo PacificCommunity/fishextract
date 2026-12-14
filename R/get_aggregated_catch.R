@@ -92,8 +92,8 @@ get_aggregated_catch <- function(
     YY AS year, 
     MM AS month, 
     SUM(SP_MT) AS catch_mt, 
-    CAST(latd AS DECIMAL(9, 6)) AS lat, 
-    CAST(lond AS DECIMAL(9, 6)) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360
+    CAST(latd AS DECIMAL) AS lat, 
+    CAST(lond AS DECIMAL) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360
   FROM best.{gear_table}_BEST_AGG_CATCH c
 	  FULL JOIN best.{gear_table}_BEST_AGG a ON a.{gear_table}_BEST_ID = c.{gear_table}_BEST_ID
   WHERE 1 = 1
