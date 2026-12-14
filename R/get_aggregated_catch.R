@@ -60,7 +60,10 @@ get_aggregated_catch <- function(
 ) {
   # verify the inputted gear list
   if (!is.null(gear)) {
-    gear <- match.arg(gear, lookup_gears()$GEAR_CODE, several.ok = TRUE)
+    bad_gears <- setdiff(gear, lookup_gears()$GEAR_CODE)
+    if (length(bad_gears) > 0) {
+      stop("Unknown gear code(s): ", toString(bad_gears), call. = FALSE)
+    }
   }
 
   # fix at the 'A_BEST' table for now (all gears, low res for S)
@@ -69,27 +72,28 @@ get_aggregated_catch <- function(
 
   numeric_if_notnull <- function(x) if (is.null(x)) NULL else as.numeric(x)
   sp_grouping <- dplyr::if_else(group_species, "", "SP_CODE,")
+  sp_grouping_col <- dplyr::if_else(group_species, "", "SP_CODE AS sp_code,")
 
   fleet_grouping <- dplyr::if_else(group_fleets, "", "NULLIF(FLEET_CODE, ''),")
   fleet_grouping_col <- dplyr::if_else(
     group_fleets,
     "",
-    "NULLIF(FLEET_CODE, '') AS FLEET_CODE,"
+    "NULLIF(FLEET_CODE, '') AS fleet_code,"
   )
 
   sql_query <-
     glue::glue(
       "
   SELECT 
-    FLAG_CODE, 
+    FLAG_CODE AS flag_code, 
     {fleet_grouping_col}
-    GEAR_CODE, 
-    {sp_grouping}
+    GEAR_CODE AS gear_code, 
+    {sp_grouping_col}
     YY AS year, 
     MM AS month, 
-    SUM(SP_MT) AS sum_catch_mt, 
-    CAST(latd AS DECIMAL) AS latd, 
-    CAST(lond AS DECIMAL) AS lond
+    SUM(SP_MT) AS catch_mt, 
+    CAST(latd AS DECIMAL(9, 6)) AS lat, 
+    CAST(lond AS DECIMAL(9, 6)) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360
   FROM best.{gear_table}_BEST_AGG_CATCH c
 	  FULL JOIN best.{gear_table}_BEST_AGG a ON a.{gear_table}_BEST_ID = c.{gear_table}_BEST_ID
   WHERE 1 = 1
@@ -109,8 +113,8 @@ get_aggregated_catch <- function(
     {sp_grouping}
     YY, 
     MM, 
-    CAST(latd AS DECIMAL), 
-    CAST(lond AS DECIMAL)
+    latd, 
+    lond
   "
     )
 
