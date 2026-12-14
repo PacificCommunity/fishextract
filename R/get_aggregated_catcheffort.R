@@ -62,6 +62,7 @@ get_aggregated_catcheffort <- function(
   # can modify function later to extract the higher resoulation for S gear (if required)
   gear_table <- "A"
   effort_columns_grouping <- "VESS_N, days, sets, hhooks"
+  effort_columns_grouping_col <- "VESS_N AS vessels_n, days, sets, hhooks AS hooks_n"
 
   numeric_if_notnull <- function(x) if (is.null(x)) NULL else as.numeric(x)
 
@@ -69,16 +70,16 @@ get_aggregated_catcheffort <- function(
     glue::glue(
       "
   SELECT 
-    FLAG_CODE, 
-    NULLIF(FLEET_CODE, '') AS FLEET_CODE,  
-    SP_CODE,
-    GEAR_CODE, 
+    FLAG_CODE AS flag_code, 
+    NULLIF(FLEET_CODE, '') AS fleet_code,  
+    SP_CODE AS sp_code,
+    GEAR_CODE AS gear_code, 
     YY AS year,
     MM AS month, 
     CAST(a.latd AS DECIMAL) AS latd, 
-    CAST(a.lond AS DECIMAL) AS lond,
-    SUM(SP_MT) AS sum_catch_mt, 
-    {effort_columns_grouping} 
+     CAST(a.lond AS DECIMAL) + CASE WHEN a.lond < 0 THEN 360 ELSE 0 END AS lon360
+    SUM(SP_MT) AS catch_mt, 
+    {effort_columns_grouping_col} 
   FROM best.{gear_table}_BEST_AGG_CATCH c
 	  FULL JOIN best.{gear_table}_BEST_AGG a ON a.{gear_table}_BEST_ID = c.{gear_table}_BEST_ID
   WHERE 1 = 1
