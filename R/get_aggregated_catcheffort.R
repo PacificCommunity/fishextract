@@ -108,6 +108,10 @@ get_aggregated_catcheffort <- function(
     .clean_sql(sql_query)
   }
 
+  message(
+    "Important note: Effort refers to the activity (or set) level, whereas each row corresponds to a species catch. It is therefore important to not simply sum up the effort columns. "
+  )
+
   out <- db_query(sql_query, ...)
 
   return(out)
