@@ -12,8 +12,8 @@ lookup_length_codes <- function(length_code = NULL, refresh = FALSE) {
     compute = function() {
       "
       SELECT
-        meas_id AS measurement_id, 
-        meas_desc AS measurement_desc
+        meas_id AS length_code, 
+        meas_desc AS length_name
       FROM ref.measurements
       WHERE meas_type = 'L'
       " |>
@@ -25,7 +25,7 @@ lookup_length_codes <- function(length_code = NULL, refresh = FALSE) {
   out <- if (is.null(length_code)) {
     length_codes_tbl
   } else {
-    length_codes_tbl |> dplyr::filter(.data$measurement_id %in% length_code)
+    length_codes_tbl |> dplyr::filter(.data$length_code %in% !!length_code)
   }
 
   return(out)

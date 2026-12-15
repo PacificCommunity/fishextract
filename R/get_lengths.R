@@ -43,9 +43,9 @@ get_lengths <- function(
     db_query() |>
     dplyr::mutate(data_source = "length_frequency") |>
     dplyr::mutate(
-      lat = coord_as_decimal(LAT_SHORT),
-      lon360 = coord_as_decimal(LON_SHORT) |> lon_to_360(),
+      lat = coord_as_decimal(.data$LAT_SHORT),
+      lon360 = coord_as_decimal(.data$LON_SHORT) |> lon_to_360(),
       .after = "fleet_code"
     ) |>
-    dplyr::select(-c(LAT_SHORT, LON_SHORT))
+    dplyr::select(-c(.data$LAT_SHORT, .data$LON_SHORT))
 }

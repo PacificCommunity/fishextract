@@ -12,8 +12,8 @@ lookup_gears <- function(gear = NULL, refresh = FALSE) {
     compute = function() {
       "
       SELECT
-        gear_code AS GEAR_CODE, 
-        gear_desc AS GEAR_DESC
+        gear_code, 
+        gear_desc AS gear_name
       FROM ref.gears
       " |>
         db_query()
@@ -24,7 +24,7 @@ lookup_gears <- function(gear = NULL, refresh = FALSE) {
   out <- if (is.null(gear)) {
     gears
   } else {
-    gears |> dplyr::filter(.data$GEAR_CODE %in% gear)
+    gears |> dplyr::filter(.data$gear_code %in% gear)
   }
 
   return(out)

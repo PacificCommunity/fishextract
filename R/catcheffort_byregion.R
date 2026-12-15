@@ -6,8 +6,8 @@
 #'
 #' @details
 #' Grid cells are assigned to regions using their centre point. The cell size is
-#' taken as the smallest gap between unique `latd` values, and each coordinate
-#' is shifted by half that gap (`lond`/`latd` are assumed to be the
+#' taken as the smallest gap between unique `lat` values, and each coordinate
+#' is shifted by half that gap (`lon360`/`lat` are assumed to be the
 #' south-west corner of each cell, and the same resolution is assumed for
 #' longitude). Because centres sit away from the cell edges, cells are not
 #' lost when a region boundary lies on a grid line (for example, at 150°).
@@ -17,27 +17,32 @@
 #' Cells are matched with [sf::st_within()], so any cell centre falling
 #' exactly on a region boundary, or outside every region, is dropped.
 #'
-#' `VESS_N` is summed across cells, so vessels operating in more than one cell
+#' `vessels_n` is summed across cells, so vessels operating in more than one cell
 #' are counted more than once. Treat it as vessel-cell counts rather than
 #' unique vessels.
 #'
 #' @param catcheffort A data frame of gridded catch and effort, such as the
-#'   output of [get_aggregated_catcheffort()]. Must contain the columns `lond`,
-#'   `latd`, `SP_CODE`, `GEAR_CODE`, `sum_catch_mt`, `hhooks`, `VESS_N`, `days`
+#'   output of [get_aggregated_catcheffort()]. Must contain the columns `lon360`,
+#'   `lat`, `sp_code`, `gear_code`, `catch_mt`, `hooks_n`, `vessels_n`, `days`
 #'   and `sets`.
 #' @param assessment_region An `sf` object of assessment region polygons with a
 #'   `region_id` column, such as the output of [as_region()] or
 #'   [get_md2_shp()].
 #' @param crs Coordinate reference system of `catcheffort` coordinates, passed
 #'   to [sf::st_as_sf()]. Defaults to `4326` (WGS 84).
+#' @param cell_size Integer. Value of the gridcell (e.g., a value of 5 represents a 5x5 grid).
+#'   Default value is NULL, in which case it is estimated based on the minimum distance between
+#'   latitude values. Note this can cause issues if you only have very sparse grid cells
+#'   (i.e., if only four gridcells that are more than 10 degrees apart the estimated gridcell size
+#'   would be 10x10 degrees.)
 #' @param show_plot Logical. If `TRUE`, prints a map of the aggregated catch
 #'   overlaid with the assessment regions before aggregating. Defaults to
 #'   `FALSE`.
 #' @param ... Additional arguments passed to [plot_aggregate()] when
-#'   `show_plot = TRUE`, for example `facet_by = GEAR_CODE`. Ignored otherwise.
+#'   `show_plot = TRUE`, for example `facet_by = gear_code`. Ignored otherwise.
 #'
-#' @return A tibble with one row per combination of `region_id`, `SP_CODE` and
-#'   `GEAR_CODE`, containing the summed `sum_catch_mt`, `hhooks`, `VESS_N`,
+#' @return A tibble with one row per combination of `region_id`, `sp_code` and
+#'   `gear_code`, containing the summed `catch_mt`, `hooks_n`, `vessels_n`,
 #'   `days` and `sets`. Combinations with no data are filled with `0`.
 #'
 #' @seealso [get_aggregated_catcheffort()], [as_region()], [get_md2_shp()]
@@ -72,7 +77,7 @@
 #' # y <- get_md2_shp(model_id = 130)
 #'
 #' # Aggregate and plot, faceting the map by gear
-#' catcheffort_byregion(x, y, show_plot = TRUE, facet_by = GEAR_CODE)
+#' catcheffort_byregion(x, y, show_plot = TRUE, facet_by = gear_code)
 #' }
 catcheffort_byregion <- function(
   catcheffort,
@@ -89,13 +94,13 @@ catcheffort_byregion <- function(
     ))
   }
 
-  cell_size <- cell_size %||% min(diff(sort(unique(catcheffort$latd))))
+  cell_size <- cell_size %||% min(diff(sort(unique(catcheffort$lat))))
   offset <- cell_size / 2
 
   cell_region <-
     catcheffort |>
-    dplyr::distinct(lond, latd) |>
-    dplyr::mutate(x = lond + offset, y = latd + offset) |>
+    dplyr::distinct(.data$lon360, .data$lat) |>
+    dplyr::mutate(x = .data$lon360 + offset, y = .data$lat + offset) |>
     sf::st_as_sf(coords = c("x", "y"), crs = crs) |>
     sf::st_join(
       assessment_region["region_id"],
@@ -105,7 +110,7 @@ catcheffort_byregion <- function(
     sf::st_drop_geometry()
 
   # have to make sure that the regions fall along the 5 degree lat-lon cells
-  if (anyDuplicated(cell_region[c("lond", "latd")])) {
+  if (anyDuplicated(cell_region[c("lon360", "lat")])) {
     warning(
       "Some gridcells fall in more than one region and will be counted in each."
     )
@@ -114,41 +119,43 @@ catcheffort_byregion <- function(
   with_region <- dplyr::inner_join(
     catcheffort,
     cell_region,
-    by = c("lond", "latd")
+    by = c("lon360", "lat")
   )
 
   catch_out <- with_region |>
     dplyr::summarise(
-      sum_catch_mt = sum(sum_catch_mt, na.rm = TRUE),
-      .by = c("region_id", "SP_CODE", "GEAR_CODE")
+      catch_mt = sum(.data$catch_mt, na.rm = TRUE),
+      .by = c("region_id", "sp_code", "gear_code")
     )
 
   # effort repeats across species rows, so keep one row per effort record
   effort_out <- with_region |>
     dplyr::distinct(
-      region_id,
-      FLAG_CODE,
-      FLEET_CODE,
-      GEAR_CODE,
-      year,
-      month,
-      lond,
-      latd,
-      hhooks,
-      days,
-      sets
+      .data$region_id,
+      .data$flag_code,
+      .data$fleet_code,
+      .data$gear_code,
+      .data$year,
+      .data$month,
+      .data$lon360,
+      .data$lat,
+      .data$hooks_n,
+      .data$days,
+      .data$sets
     ) |>
     dplyr::summarise(
-      dplyr::across(c(hhooks, days, sets), \(x) sum(x, na.rm = TRUE)),
-      .by = c("region_id", "GEAR_CODE")
+      dplyr::across(c(.data$hooks_n, .data$days, .data$sets), \(x) {
+        sum(x, na.rm = TRUE)
+      }),
+      .by = c("region_id", "gear_code")
     )
 
   catch_out |>
-    dplyr::left_join(effort_out, by = c("region_id", "GEAR_CODE")) |>
+    dplyr::left_join(effort_out, by = c("region_id", "gear_code")) |>
     tidyr::complete(
       region_id = unique(assessment_region$region_id),
-      SP_CODE,
-      GEAR_CODE,
-      fill = list(sum_catch_mt = 0, hhooks = 0, days = 0, sets = 0)
+      .data$sp_code,
+      .data$gear_code,
+      fill = list(catch_mt = 0, hooks_n = 0, days = 0, sets = 0)
     )
 }

@@ -44,11 +44,11 @@ the database server and connection}
 A tibble with one row per flag/year/species/gear combination,
 containing:
 \describe{
-\item{FLAG_CODE}{Flag code.}
-\item{YY}{Year.}
-\item{SP_CODE}{Species code.}
+\item{flag_code}{Flag code.}
+\item{year}{Year.}
+\item{sp_code}{Species code.}
 \item{\if{html}{\out{<effort>}}}{The effort column(s) are determined by the gear_code provided}
-\item{GEAR_CODE}{Gear code (\code{"P"}, \code{"S"}, \code{"L"}, or \code{"T"}).}
+\item{gear_code}{Gear code (\code{"P"}, \code{"S"}, \code{"L"}, or \code{"T"}).}
 }
 }
 \description{

@@ -13,7 +13,6 @@
 #'   returns all gears.
 #' @param year Integer. Year to filter on. `NULL` (default) returns all
 #'   years.
-#' @param group_species Logical. Groups all selected species in the outputted `n_vessels`.
 #' @param group_flags Logical. Groups all selected flags in the outputted `n_vessels`.
 #' @param group_gears Logical. Groups all selected gears in the outputted `n_vessels`.
 #' @param include_size_classes Logical. Include the vessel size classes. Defaults to TRUE.
@@ -35,7 +34,6 @@ get_n_vessels <- function(
   flag = NULL,
   gear = NULL,
   year = NULL,
-  group_species = FALSE,
   group_flags = FALSE,
   group_gears = FALSE,
   include_size_classes = TRUE,
@@ -48,10 +46,10 @@ get_n_vessels <- function(
   }
 
   select_cols <- c(
-    "OCEAN_CODE",
-    "FLAG_CODE",
-    "GEAR_CODE",
-    "YY",
+    "OCEAN_CODE AS ocean_code",
+    "FLAG_CODE AS flag_code",
+    "GEAR_CODE AS gear_code",
+    "YY AS year",
     vessel_class_cols,
     "VESS_N AS n_vessels"
   )
@@ -80,9 +78,8 @@ get_n_vessels <- function(
     dplyr::mutate(data_source = "ace_n_vessels")
 
   drop_cols <- c(
-    if (group_species) "SP_CODE",
-    if (group_flags) "FLAG_CODE",
-    if (group_gears) "GEAR_CODE"
+    if (group_flags) "flag_code",
+    if (group_gears) "gear_code"
   )
 
   if (length(drop_cols) == 0) {

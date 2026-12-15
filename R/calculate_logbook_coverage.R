@@ -20,7 +20,7 @@
 #' @param exclude_species Optional character vector of species codes to exclude.
 #'   Defaults to `NULL`.
 #' @param group_species Logical. If `TRUE`, catch is summed across all
-#'   species within each remaining grouping (i.e. `SP_CODE` is dropped
+#'   species within each remaining grouping (i.e. `sp_code` is dropped
 #'   before summarising). Defaults to `FALSE`.
 #' @param ... optional arguments that get passed to `db_query()` such as
 #'   the database server and connection
@@ -35,7 +35,7 @@
 #' The two are `full_join()`ed so that strata present in only one source
 #' are retained, with missing catch values filled to zero via
 #' `tidyr::replace_na()`. If `group_species = TRUE`, `logbook_catch` is
-#' re-summed across species (`SP_CODE` dropped from the grouping); a
+#' re-summed across species (`sp_code` dropped from the grouping); a
 #' `coverage` column is then calculated as the proportional difference
 #' between ACE and logbook catch.
 #'
@@ -69,7 +69,7 @@ calculate_logbook_coverage <-
         year = year,
         group_species = FALSE
       ) |>
-      dplyr::rename(ace_catch = .data$sum_catch_mt) |>
+      dplyr::rename(ace_catch = .data$catch_mt) |>
       dplyr::select(-dplyr::any_of("OCEAN_CODE"))
 
     logbook_catch <-
@@ -81,10 +81,10 @@ calculate_logbook_coverage <-
         year = year,
         ...
       ) |>
-      dplyr::rename(logbook_catch = .data$sum_catch_mt) |>
+      dplyr::rename(logbook_catch = .data$catch_mt) |>
       dplyr::summarise(
         logbook_catch = sum(logbook_catch),
-        .by = c(.data$SP_CODE, .data$FLAG_CODE, .data$GEAR_CODE, .data$YY)
+        .by = c(.data$sp_code, .data$flag_code, .data$gear_code, .data$year)
       )
 
     joined_catch <-

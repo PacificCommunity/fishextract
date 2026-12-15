@@ -80,14 +80,6 @@ get_logbook_catch <- function(
     "O" = "ot"
   )
 
-  # convert_catch_to_mt <- function(df) {
-  #   if ("sp_kg" %in% names(df)) {
-  #     df <- df %>%
-  #       dplyr::mutate(catch_mt = catch_kg / 1000, .keep = "unused")
-  #   }
-  #   df
-  # }
-
   generate_logbook_query <- function(.gear) {
     suffix <- gear_suffix[[.gear]]
 
@@ -105,9 +97,9 @@ get_logbook_catch <- function(
     gear_grouping <- if (.gear == "O") "GEAR_CODE," else ""
 
     fleet_col <- if (.gear == "O") {
-      "NULL AS FLEET_CODE"
+      "NULL AS fleet_code"
     } else {
-      "NULLIF(FLEET_CODE, '') AS FLEET_CODE"
+      "NULLIF(FLEET_CODE, '') AS fleet_code"
     }
     fleet_grouping <- dplyr::if_else(
       .gear == "O",
@@ -121,21 +113,21 @@ get_logbook_catch <- function(
     glue::glue(
       "
     SELECT
-      flag_id AS FLAG_CODE,
+      flag_id AS flag_code,
       {fleet_col},
-      year(s.logdate) AS YY,
-      s.logdate AS logdate, 
+      year(s.logdate) AS year,
+      s.logdate AS date, 
       vi.vessel_id, 
       vi.vesselname AS vessel_name, 
-      {gear_select} AS GEAR_CODE,
-      c.sp_code AS SP_CODE,
-      {catch_expr} AS sum_catch_mt,
+      {gear_select} AS gear_code,
+      c.sp_code AS sp_code,
+      {catch_expr} AS catch_mt,
       c.sp_n AS catch_n,
       t.log_trip_id AS trip_id,
       s.log_set_id AS set_id,
-      r.CODE_DESC AS activity_desc,
+      r.CODE_DESC AS activity_name,
       latd,
-      lond, 
+      CAST(lond AS DECIMAL(9,6)) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360,
       s.eez_code
     FROM log.trips_{suffix} t
     INNER JOIN log.sets_{suffix} s ON s.log_trip_id = t.log_trip_id

@@ -24,8 +24,8 @@
 #' @param ... optional arguments that get passed to `db_query()` such as
 #'   the database server and connection
 #'
-#' @return A data frame with columns `FLAG_CODE`, `GEAR_CODE`, `SP_CODE`,
-#'   `YY`, `sum_catch_mt`, `latd`, `lond`, and `data_source`
+#' @return A data frame with columns `flag_code`, `gear_code`, `sp_code`,
+#'   `year`, `catch_mt`, `lat`, `lon360`, and `data_source`
 #'   and aditional columns for the effort metrics, which are determined by the gear selected.
 #'
 #' @examples
@@ -48,7 +48,7 @@ get_aggregated_effort <- function(
   ...
 ) {
   # verify the inputted gear list
-  gear <- match.arg(gear, lookup_gears()$GEAR_CODE, several.ok = TRUE)
+  gear <- match.arg(gear, lookup_gears()$gear_code, several.ok = TRUE)
 
   # fix at the all table for now
   # can modify function later to extract the higher resoulation for S gear (if required)
@@ -67,6 +67,7 @@ get_aggregated_effort <- function(
   #   )
 
   effort_columns_grouping <- "VESS_N, days, sets, hhooks"
+  effort_columns_grouping_col <- "VESS_N AS vessels_n, days, sets, hhooks AS hooks_n"
 
   numeric_if_notnull <- function(x) if (is.null(x)) NULL else as.numeric(x)
 
@@ -74,14 +75,14 @@ get_aggregated_effort <- function(
     glue::glue(
       "
   SELECT 
-    FLAG_CODE, 
-    NULLIF(FLEET_CODE, '') AS FLEET_CODE, 
-    GEAR_CODE, 
+    FLAG_CODE AS flag_code, 
+    NULLIF(FLEET_CODE, '') AS fleet_code, 
+    GEAR_CODE AS gear_code, 
     YY AS year,
     MM AS month, 
-    latd, 
-    lond,
-    {effort_columns_grouping} 
+    CAST(latd AS DECIMAL) AS lat,  
+    CAST(lond AS DECIMAL) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360,
+    {effort_columns_grouping_col} 
   FROM best.{gear_table}_BEST_AGG 
   WHERE 1 = 1
     AND {.sql_filter('in_wcpfc_area', numeric_if_notnull(in_wcpfc))}

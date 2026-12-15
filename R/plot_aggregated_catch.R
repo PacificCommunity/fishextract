@@ -15,7 +15,7 @@ plot_aggregated_catch <- function(
 
   plot_aggregate(
     aggregated_data,
-    var = "sum_catch_mt",
+    var = "catch_mt",
     colour_by = {{ colour_by }},
     facet_by = {{ facet_by }},
     pie_radius = pie_radius,

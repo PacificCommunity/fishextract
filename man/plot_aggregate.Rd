@@ -7,7 +7,7 @@
 \usage{
 plot_aggregate(
   aggregated_data,
-  var = "sum_catch_mt",
+  var = "catch_mt",
   colour_by = NULL,
   facet_by = NULL,
   pie_radius = NULL,
@@ -34,7 +34,7 @@ plot_aggregated_catch(
 }
 \arguments{
 \item{aggregated_data}{A data frame of catch data with, at minimum,
-\code{latd}, \code{lond} and \code{sum_catch_mt} columns.}
+\code{lat}, \code{lon360} and \code{catch_mt} columns.}
 
 \item{var}{A string to indicate the column used for plotting}
 
@@ -80,7 +80,7 @@ automatically, and the plot can optionally be faceted.
 
 agg_catch <- get_aggregated_catch(year = 2020:2023, species = c("YFT", "SKJ"))
 plot_aggregate(agg_catch)
-plot_aggregate(agg_catch, colour_by = SP_CODE, facet_by = year)
+plot_aggregate(agg_catch, colour_by = sp_code, facet_by = year)
 
 
 }

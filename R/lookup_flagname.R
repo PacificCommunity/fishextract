@@ -3,7 +3,7 @@
 #' Returns the full and abbreviated name(s) corresponding to one or
 #' more flag codes. Results are sourced from `ref.countries` on first
 #' call and cached for the rest of the session — subsequent calls
-#' (including single-code lookups like `lookup_flagname("VN")`) filter the
+#' (including single-code lookups like `lookup_flags("VN")`) filter the
 #' cached table locally rather than re-querying the database.
 #'
 #' @param flag Optional character vector of flag codes to filter by.
@@ -21,16 +21,16 @@
 #'
 #' @examples
 #' \dontrun{
-#' lookup_flagname()
-#' lookup_flagname(flag = c("JP", "KR"))
-#' lookup_flagname("VN")
+#' lookup_flags()
+#' lookup_flags(flag = c("JP", "KR"))
+#' lookup_flags("VN")
 #' #>       VN
 #' #> "Vietnam"
-#' lookup_flagname(refresh = TRUE) # force a fresh pull from the database
+#' lookup_flags(refresh = TRUE) # force a fresh pull from the database
 #' }
 #'
 #' @export
-lookup_flagname <- function(flag = NULL, simplify = FALSE, refresh = FALSE) {
+lookup_flags <- function(flag = NULL, simplify = FALSE, refresh = FALSE) {
   flagnames <- pkg_cached(
     "flagnames",
     compute = function() {

@@ -9,7 +9,6 @@ get_n_vessels(
   flag = NULL,
   gear = NULL,
   year = NULL,
-  group_species = FALSE,
   group_flags = FALSE,
   group_gears = FALSE,
   include_size_classes = TRUE,
@@ -28,8 +27,6 @@ returns all gears.}
 
 \item{year}{Integer. Year to filter on. \code{NULL} (default) returns all
 years.}
-
-\item{group_species}{Logical. Groups all selected species in the outputted \code{n_vessels}.}
 
 \item{group_flags}{Logical. Groups all selected flags in the outputted \code{n_vessels}.}
 

@@ -4,23 +4,23 @@
 #' package-defined display names, or `NULL` if `var_name` has no lookup
 #' (in which case callers should fall back to default labelling).
 #'
-#' @param var_name String. Column name, e.g. `"GEAR_CODE"`.
+#' @param var_name String. Column name, e.g. `"gear_code"`.
 #' @param abbreviate_flags Logical. Abbreviates the flag names (useful for plotting purposes).
 #' @return A named character vector, or `NULL`.
 #' @export
 label_lookup <- function(var_name, abbreviate_flags = FALSE) {
   switch(
     var_name,
-    GEAR_CODE = pkg_gears_lookup(),
-    SP_CODE = pkg_species_lookup(),
-    OCEAN_CODE = pkg_ocean_lookup(),
-    FLAG_CODE = pkg_flag_lookup(abbreviate_flags),
+    gear_code = pkg_gears_lookup(),
+    sp_code = pkg_species_lookup(),
+    ocean_code = pkg_ocean_lookup(),
+    flag_code = pkg_flag_lookup(abbreviate_flags),
     NULL
   )
 }
 
 pkg_flag_lookup <- function(abbreviate_flags = FALSE) {
-  lookup_flagname() |>
+  lookup_flags() |>
     dplyr::select(
       .data$flag_code,
       dplyr::all_of(if (abbreviate_flags) "flag_name_abbr" else "flag_name")
@@ -44,7 +44,9 @@ pkg_species_lookup <- function() {
     BLM = 'Black Marlin',
     BUM = "Blue Marlin",
     MLS = "Striped Marlin",
-    SWO = "Swordfish"
+    SWO = "Swordfish",
+    THR = "Thresher",
+    MAK = "Mako"
   )
 }
 
