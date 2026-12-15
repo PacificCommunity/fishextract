@@ -8,7 +8,7 @@ abbreviate_flagname(country_name)
 }
 \arguments{
 \item{country_name}{Character vector of country names, as returned
-by \code{\link[=lookup_flagname]{lookup_flagname()}}.}
+by \code{\link[=lookup_flags]{lookup_flags()}}.}
 }
 \value{
 Character vector of shortened names, same length as input.
