@@ -1,6 +1,8 @@
 
 # fishextract <img src="man/figures/fishextract-logo.png" align="right" height="150" />
 <!-- badges: start -->
+[![R-CMD-check](https://github.com/FreddieJH/fishextract/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/FreddieJH/fishextract/actions/workflows/R-CMD-check.yaml)
+[![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 <!-- badges: end -->
 
 `fishextract` is an R package that aims to simplify, document, and automate some of the most common functions used in the process of data extraction and visualisation in OFP data. 
