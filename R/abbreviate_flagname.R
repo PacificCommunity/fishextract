@@ -10,7 +10,7 @@
 #' but otherwise unchanged.
 #'
 #' @param country_name Character vector of country names, as returned
-#'   by [lookup_flagname()].
+#'   by [lookup_flags()].
 #'
 #' @return Character vector of shortened names, same length as input.
 #'

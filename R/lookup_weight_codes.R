@@ -12,8 +12,8 @@ lookup_weight_codes <- function(weight_code = NULL, refresh = FALSE) {
     compute = function() {
       "
       SELECT
-        meas_id AS measurement_id, 
-        meas_desc AS measurement_desc
+        meas_id AS weight_code, 
+        meas_desc AS weight_name
       FROM ref.measurements
       WHERE meas_type = 'W'
       " |>
@@ -25,7 +25,7 @@ lookup_weight_codes <- function(weight_code = NULL, refresh = FALSE) {
   out <- if (is.null(weight_code)) {
     weight_codes_tbl
   } else {
-    weight_codes_tbl |> dplyr::filter(.data$measurement_id %in% weight_code)
+    weight_codes_tbl |> dplyr::filter(.data$weight_code %in% .env$weight_code)
   }
 
   return(out)

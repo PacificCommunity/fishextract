@@ -233,7 +233,7 @@ The `lookup_*` functions can be useful to automate the processes of labelling. N
 
 ``` r
 
-lookup_flagname(c("ID", "VN", "PH"))
+lookup_flags(c("ID", "VN", "PH"))
 lookup_species(c("YFT", "BET"))
 lookup_gears(c("L", "S", "P"))
 lookup_fleets(flag = "AU")

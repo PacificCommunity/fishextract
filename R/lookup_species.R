@@ -13,7 +13,7 @@ lookup_species <- function(species = NULL, refresh = FALSE) {
       query <-
         "
       SELECT
-        sp_code AS SP_CODE, 
+        sp_code AS sp_code, 
         sp_name, 
         sp_sci_name
       FROM ref.species
@@ -23,12 +23,12 @@ lookup_species <- function(species = NULL, refresh = FALSE) {
     refresh = refresh
   ) |>
     dplyr::mutate(sp_name = stringr::str_to_title(.data$sp_name)) |>
-    dplyr::filter(.data$SP_CODE != "   ")
+    dplyr::filter(.data$sp_code != "   ")
 
   out <- if (is.null(species)) {
     species_tbl
   } else {
-    species_tbl |> dplyr::filter(.data$SP_CODE %in% species)
+    species_tbl |> dplyr::filter(.data$sp_code %in% species)
   }
 
   return(out)

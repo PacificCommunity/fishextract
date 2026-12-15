@@ -22,10 +22,10 @@ lookup_fleets <- function(
     compute = function() {
       "
       SELECT
-        flag_code AS FLAG_CODE,
-        gear_code AS GEAR_CODE, 
-        subfleet_code AS FLEET_CODE,
-        fleet_desc AS FLEET_DESC
+        flag_code AS flag_code,
+        gear_code AS gear_code, 
+        subfleet_code AS fleet_code,
+        fleet_desc AS fleet_name
       FROM ref.fleet
       ORDER BY 
         FLAG_CODE, GEAR_CODE, FLEET_CODE
@@ -38,19 +38,19 @@ lookup_fleets <- function(
   out <- if (is.null(gear)) {
     fleets
   } else {
-    fleets |> dplyr::filter(.data$GEAR_CODE %in% gear)
+    fleets |> dplyr::filter(.data$gear_code %in% gear)
   }
 
   out <- if (is.null(flag)) {
     out
   } else {
-    out |> dplyr::filter(.data$FLAG_CODE %in% flag)
+    out |> dplyr::filter(.data$flag_code %in% flag)
   }
 
   out <- if (is.null(fleet)) {
     out
   } else {
-    out |> dplyr::filter(.data$FLEET_CODE %in% fleet)
+    out |> dplyr::filter(.data$fleet_code %in% fleet)
   }
 
   return(out)
