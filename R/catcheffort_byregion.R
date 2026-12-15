@@ -30,6 +30,11 @@
 #'   [get_md2_shp()].
 #' @param crs Coordinate reference system of `catcheffort` coordinates, passed
 #'   to [sf::st_as_sf()]. Defaults to `4326` (WGS 84).
+#' @param cell_size Integer. Value of the gridcell (e.g., a value of 5 represents a 5x5 grid).
+#'   Default value is NULL, in which case it is estimated based on the minimum distance between
+#'   latitude values. Note this can cause issues if you only have very sparse grid cells
+#'   (i.e., if only four gridcells that are more than 10 degrees apart the estimated gridcell size
+#'   would be 10x10 degrees.)
 #' @param show_plot Logical. If `TRUE`, prints a map of the aggregated catch
 #'   overlaid with the assessment regions before aggregating. Defaults to
 #'   `FALSE`.
@@ -94,8 +99,8 @@ catcheffort_byregion <- function(
 
   cell_region <-
     catcheffort |>
-    dplyr::distinct(lon360, lat) |>
-    dplyr::mutate(x = lon360 + offset, y = lat + offset) |>
+    dplyr::distinct(.data$lon360, .data$lat) |>
+    dplyr::mutate(x = .data$lon360 + offset, y = .data$lat + offset) |>
     sf::st_as_sf(coords = c("x", "y"), crs = crs) |>
     sf::st_join(
       assessment_region["region_id"],
@@ -119,27 +124,29 @@ catcheffort_byregion <- function(
 
   catch_out <- with_region |>
     dplyr::summarise(
-      catch_mt = sum(catch_mt, na.rm = TRUE),
+      catch_mt = sum(.data$catch_mt, na.rm = TRUE),
       .by = c("region_id", "sp_code", "gear_code")
     )
 
   # effort repeats across species rows, so keep one row per effort record
   effort_out <- with_region |>
     dplyr::distinct(
-      region_id,
-      flag_code,
-      fleet_code,
-      gear_code,
-      year,
-      month,
-      lon360,
-      lat,
-      hooks_n,
-      days,
-      sets
+      .data$region_id,
+      .data$flag_code,
+      .data$fleet_code,
+      .data$gear_code,
+      .data$year,
+      .data$month,
+      .data$lon360,
+      .data$lat,
+      .data$hooks_n,
+      .data$days,
+      .data$sets
     ) |>
     dplyr::summarise(
-      dplyr::across(c(hooks_n, days, sets), \(x) sum(x, na.rm = TRUE)),
+      dplyr::across(c(.data$hooks_n, .data$days, .data$sets), \(x) {
+        sum(x, na.rm = TRUE)
+      }),
       .by = c("region_id", "gear_code")
     )
 
@@ -147,8 +154,8 @@ catcheffort_byregion <- function(
     dplyr::left_join(effort_out, by = c("region_id", "gear_code")) |>
     tidyr::complete(
       region_id = unique(assessment_region$region_id),
-      sp_code,
-      gear_code,
+      .data$sp_code,
+      .data$gear_code,
       fill = list(catch_mt = 0, hooks_n = 0, days = 0, sets = 0)
     )
 }

@@ -25,7 +25,7 @@ lookup_weight_codes <- function(weight_code = NULL, refresh = FALSE) {
   out <- if (is.null(weight_code)) {
     weight_codes_tbl
   } else {
-    weight_codes_tbl |> dplyr::filter(.data$weight_code %in% .env$weight_code)
+    weight_codes_tbl |> dplyr::filter(.data$weight_code %in% !!weight_code)
   }
 
   return(out)

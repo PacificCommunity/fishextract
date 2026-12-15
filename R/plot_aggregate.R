@@ -96,21 +96,24 @@ plot_aggregate <- function(
 
   pie_data <-
     aggregated_data |>
-    dplyr::filter(is.finite(lat), is.finite(lon360)) |>
+    dplyr::filter(is.finite(.data$lat), is.finite(.data$lon360)) |>
     dplyr::summarise(
       yval = sum(.data[[var]], na.rm = TRUE),
       .by = dplyr::all_of(group_vars)
     ) |>
-    dplyr::filter(yval > 0) |>
+    dplyr::filter(.data$yval > 0) |>
     dplyr::mutate(
-      total_yval = sum(yval),
-      r = sqrt(total_yval) / 150,
-      prop = yval / total_yval,
-      end = cumsum(prop) * 2 * pi,
-      start = dplyr::lag(end, default = 0),
+      total_yval = sum(.data$yval),
+      r = sqrt(.data$total_yval) / 150,
+      prop = .data$yval / .data$total_yval,
+      end = cumsum(.data$prop) * 2 * pi,
+      start = dplyr::lag(.data$end, default = 0),
       .by = dplyr::all_of(pie_vars)
     ) |>
-    dplyr::arrange(dplyr::desc(r), dplyr::pick(dplyr::all_of(pie_vars))) |>
+    dplyr::arrange(
+      dplyr::desc(.data$r),
+      dplyr::pick(dplyr::all_of(pie_vars))
+    ) |>
     dplyr::mutate(draw_id = dplyr::row_number())
 
   if (nrow(pie_data) == 0) {
@@ -127,14 +130,14 @@ plot_aggregate <- function(
       p +
       ggforce::geom_arc_bar(
         mapping = ggplot2::aes(
-          x0 = lon360 + offset,
-          y0 = lat + offset,
+          x0 = .data$lon360 + offset,
+          y0 = .data$lat + offset,
           r0 = 0,
-          r = r * pie_radius,
-          start = start,
-          end = end,
+          r = .data$r * pie_radius,
+          start = .data$start,
+          end = .data$end,
           fill = !!colour_by,
-          group = draw_id
+          group = .data$draw_id
         ),
         data = pie_data,
         colour = "black",
@@ -162,9 +165,9 @@ plot_aggregate <- function(
     tile_layer <-
       ggplot2::geom_tile(
         mapping = ggplot2::aes(
-          x = lon360 + offset,
-          y = lat + offset,
-          fill = total_yval
+          x = .data$lon360 + offset,
+          y = .data$lat + offset,
+          fill = .data$total_yval
         ),
         data = pie_data,
         width = cell_size,

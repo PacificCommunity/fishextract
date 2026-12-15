@@ -25,7 +25,7 @@ lookup_length_codes <- function(length_code = NULL, refresh = FALSE) {
   out <- if (is.null(length_code)) {
     length_codes_tbl
   } else {
-    length_codes_tbl |> dplyr::filter(.data$length_code %in% .env$length_code)
+    length_codes_tbl |> dplyr::filter(.data$length_code %in% !!length_code)
   }
 
   return(out)
