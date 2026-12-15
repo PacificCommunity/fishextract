@@ -252,10 +252,10 @@ catch_data <- dplyr::bind_rows(
   get_ace(year = 2000:2025, gear = "S"),
   get_logbook_catch(year = 2000:2025, gear = "S")
 ) |>
-dplyr::filter(!FLAG_CODE %in% c("FJ", "EP", "PA"))
+dplyr::filter(!flag_code %in% c("FJ", "EP", "PA"))
 
 catch_data |>
-  plot_timeseries(colour_by = data_source, facet_by = FLAG_CODE, facet_scales = "free_y")
+  plot_timeseries(colour_by = data_source, facet_by = flag_code, facet_scales = "free_y")
 
 ```
 
