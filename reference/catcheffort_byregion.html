@@ -11,7 +11,7 @@ combination are retained with zeros, so the output is a complete grid."></head><
 
     <a class="navbar-brand me-2" href="../index.html">fishextract</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,6 +72,7 @@ combination are retained with zeros, so the output is a complete grid.</p>
 <span>  <span class="va">catcheffort</span>,</span>
 <span>  <span class="va">assessment_region</span>,</span>
 <span>  crs <span class="op">=</span> <span class="fl">4326</span>,</span>
+<span>  cell_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_plot <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -83,8 +84,8 @@ combination are retained with zeros, so the output is a complete grid.</p>
 
 <dl><dt id="arg-catcheffort">catcheffort<a class="anchor" aria-label="anchor" href="#arg-catcheffort"></a></dt>
 <dd><p>A data frame of gridded catch and effort, such as the
-output of <code><a href="get_aggregated_catcheffort.html">get_aggregated_catcheffort()</a></code>. Must contain the columns <code>lond</code>,
-<code>latd</code>, <code>SP_CODE</code>, <code>GEAR_CODE</code>, <code>sum_catch_mt</code>, <code>hhooks</code>, <code>VESS_N</code>, <code>days</code>
+output of <code><a href="get_aggregated_catcheffort.html">get_aggregated_catcheffort()</a></code>. Must contain the columns <code>lon360</code>,
+<code>lat</code>, <code>sp_code</code>, <code>gear_code</code>, <code>catch_mt</code>, <code>hooks_n</code>, <code>vessels_n</code>, <code>days</code>
 and <code>sets</code>.</p></dd>
 
 
@@ -99,6 +100,14 @@ and <code>sets</code>.</p></dd>
 to <code><a href="https://r-spatial.github.io/sf/reference/st_as_sf.html" class="external-link">sf::st_as_sf()</a></code>. Defaults to <code>4326</code> (WGS 84).</p></dd>
 
 
+<dt id="arg-cell-size">cell_size<a class="anchor" aria-label="anchor" href="#arg-cell-size"></a></dt>
+<dd><p>Integer. Value of the gridcell (e.g., a value of 5 represents a 5x5 grid).
+Default value is NULL, in which case it is estimated based on the minimum distance between
+latitude values. Note this can cause issues if you only have very sparse grid cells
+(i.e., if only four gridcells that are more than 10 degrees apart the estimated gridcell size
+would be 10x10 degrees.)</p></dd>
+
+
 <dt id="arg-show-plot">show_plot<a class="anchor" aria-label="anchor" href="#arg-show-plot"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, prints a map of the aggregated catch
 overlaid with the assessment regions before aggregating. Defaults to
@@ -107,20 +116,20 @@ overlaid with the assessment regions before aggregating. Defaults to
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Additional arguments passed to <code><a href="plot_aggregate.html">plot_aggregate()</a></code> when
-<code>show_plot = TRUE</code>, for example <code>facet_by = GEAR_CODE</code>. Ignored otherwise.</p></dd>
+<code>show_plot = TRUE</code>, for example <code>facet_by = gear_code</code>. Ignored otherwise.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with one row per combination of <code>region_id</code>, <code>SP_CODE</code> and
-<code>GEAR_CODE</code>, containing the summed <code>sum_catch_mt</code>, <code>hhooks</code>, <code>VESS_N</code>,
+    <p>A tibble with one row per combination of <code>region_id</code>, <code>sp_code</code> and
+<code>gear_code</code>, containing the summed <code>catch_mt</code>, <code>hooks_n</code>, <code>vessels_n</code>,
 <code>days</code> and <code>sets</code>. Combinations with no data are filled with <code>0</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Grid cells are assigned to regions using their centre point. The cell size is
-taken as the smallest gap between unique <code>latd</code> values, and each coordinate
-is shifted by half that gap (<code>lond</code>/<code>latd</code> are assumed to be the
+taken as the smallest gap between unique <code>lat</code> values, and each coordinate
+is shifted by half that gap (<code>lon360</code>/<code>lat</code> are assumed to be the
 south-west corner of each cell, and the same resolution is assumed for
 longitude). Because centres sit away from the cell edges, cells are not
 lost when a region boundary lies on a grid line (for example, at 150°).
@@ -128,7 +137,7 @@ Region boundaries that cut through the middle of a cell will assign it to
 whichever region contains its centre.</p>
 <p>Cells are matched with <code><a href="https://r-spatial.github.io/sf/reference/geos_binary_pred.html" class="external-link">sf::st_within()</a></code>, so any cell centre falling
 exactly on a region boundary, or outside every region, is dropped.</p>
-<p><code>VESS_N</code> is summed across cells, so vessels operating in more than one cell
+<p><code>vessels_n</code> is summed across cells, so vessels operating in more than one cell
 are counted more than once. Treat it as vessel-cell counts rather than
 unique vessels.</p>
     </div>
@@ -166,7 +175,7 @@ unique vessels.</p>
 <span class="r-in"><span><span class="co"># y &lt;- get_md2_shp(model_id = 130)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Aggregate and plot, faceting the map by gear</span></span></span>
-<span class="r-in"><span><span class="fu">catcheffort_byregion</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, show_plot <span class="op">=</span> <span class="cn">TRUE</span>, facet_by <span class="op">=</span> <span class="va">GEAR_CODE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">catcheffort_byregion</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, show_plot <span class="op">=</span> <span class="cn">TRUE</span>, facet_by <span class="op">=</span> <span class="va">gear_code</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

@@ -38,6 +38,7 @@
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/get_logbook_effort.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/get_md2_shp.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/get_n_vessels.html</loc></url>
+<url><loc>https://pacificcommunity.github.io/fishextract/reference/get_vms.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/get_weights.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/index.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/label_lookup.html</loc></url>
@@ -45,7 +46,7 @@
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/list_species.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/lon_to_360.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/lookup_colour.html</loc></url>
-<url><loc>https://pacificcommunity.github.io/fishextract/reference/lookup_flagname.html</loc></url>
+<url><loc>https://pacificcommunity.github.io/fishextract/reference/lookup_flags.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/lookup_fleets.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/lookup_gears.html</loc></url>
 <url><loc>https://pacificcommunity.github.io/fishextract/reference/lookup_length_codes.html</loc></url>

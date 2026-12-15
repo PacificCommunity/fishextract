@@ -11,7 +11,7 @@ automatically, and the plot can optionally be faceted.
 ``` r
 plot_aggregate(
   aggregated_data,
-  var = "sum_catch_mt",
+  var = "catch_mt",
   colour_by = NULL,
   facet_by = NULL,
   pie_radius = NULL,
@@ -41,8 +41,8 @@ plot_aggregated_catch(
 
 - aggregated_data:
 
-  A data frame of catch data with, at minimum, `latd`, `lond` and
-  `sum_catch_mt` columns.
+  A data frame of catch data with, at minimum, `lat`, `lon360` and
+  `catch_mt` columns.
 
 - var:
 
@@ -110,7 +110,7 @@ agg_catch <- get_aggregated_catch(year = 2020:2023, species = c("YFT", "SKJ"))
 #> ℹ From nanodbc/nanodbc.cpp:1187.
 plot_aggregate(agg_catch)
 #> Error: object 'agg_catch' not found
-plot_aggregate(agg_catch, colour_by = SP_CODE, facet_by = year)
+plot_aggregate(agg_catch, colour_by = sp_code, facet_by = year)
 #> Error: object 'agg_catch' not found
 
 ```

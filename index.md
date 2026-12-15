@@ -60,10 +60,10 @@ ace <-
   )
 
 ace |> plot_timeseries()
-ace |> plot_timeseries(colour_by = SP_CODE)
-ace |> plot_timeseries(colour_by = GEAR_CODE)
-ace |> plot_timeseries(colour_by = SP_CODE, facet_by = GEAR_CODE, facet_scales = "free_y")
-ace |> plot_timeseries(colour_by = GEAR_CODE, facet_by = FLAG_CODE)
+ace |> plot_timeseries(colour_by = sp_code)
+ace |> plot_timeseries(colour_by = gear_code)
+ace |> plot_timeseries(colour_by = sp_code, facet_by = gear_code, facet_scales = "free_y")
+ace |> plot_timeseries(colour_by = gear_code, facet_by = flag_code)
 ```
 
 ### Get logbook data
@@ -96,10 +96,10 @@ logbook <-
     )
 
 logbook |> plot_timeseries()
-logbook |> plot_timeseries(colour_by = SP_CODE)
-logbook |> plot_timeseries(colour_by = GEAR_CODE)
-logbook |> plot_timeseries(colour_by = SP_CODE, facet_by = GEAR_CODE, facet_scales = "free_y")
-logbook |> plot_timeseries(colour_by = GEAR_CODE, facet_by = FLAG_CODE)
+logbook |> plot_timeseries(colour_by = sp_code)
+logbook |> plot_timeseries(colour_by = gear_code)
+logbook |> plot_timeseries(colour_by = sp_code, facet_by = gear_code, facet_scales = "free_y")
+logbook |> plot_timeseries(colour_by = gear_code, facet_by = flag_code)
 ```
 
 ### Get number of vessels
@@ -108,9 +108,9 @@ logbook |> plot_timeseries(colour_by = GEAR_CODE, facet_by = FLAG_CODE)
 
 nvessels <- get_n_vessels(year = 2000:2025)
 nvessels |> plot_timeseries()
-nvessels |> plot_timeseries(colour_by = GEAR_CODE)
-nvessels |> plot_timeseries(colour_by = GEAR_CODE, facet_by = FLAG_CODE)
-get_n_vessels(year = 2000:2025, flag = list_flags("WPEA")) |> plot_timeseries(colour_by = GEAR_CODE, facet_by = FLAG_CODE, facet_scales = "free_y")
+nvessels |> plot_timeseries(colour_by = gear_code)
+nvessels |> plot_timeseries(colour_by = gear_code, facet_by = FLAG_CODE)
+get_n_vessels(year = 2000:2025, flag = list_flags("WPEA")) |> plot_timeseries(colour_by = gear_code, facet_by = FLAG_CODE, facet_scales = "free_y")
 ```
 
 ### Plot aggregated data
@@ -121,7 +121,7 @@ get_aggregated_catch(in_wcpfc = TRUE, flag = "ID", year = 2020:2025, gear = "S")
   plot_aggregate(
     pie_radius = 3,
     alpha = 0.7,
-    colour_by = SP_CODE,
+    colour_by = sp_code,
     facet_by = year,
     xlim = c(100, 160),
     ylim = c(-20, 25)
@@ -138,8 +138,8 @@ get_aggregated_catch(
   plot_aggregate(
     pie_radius = 2,
     alpha = 0.7,
-    colour_by = SP_CODE,
-    facet_by = GEAR_CODE,
+    colour_by = sp_code,
+    facet_by = gear_code,
     xlim = c(100, 160),
     ylim = c(-20, 25)
   )
@@ -159,7 +159,7 @@ agg_cpue <- get_aggregated_catcheffort(
    gear = c("L", "S")
  )
 md2_region <- get_md2_shp(model_id = 130)
-catcheffort_byregion(agg_cpue, md2_region, show_plot = TRUE, facet_by = GEAR_CODE)
+catcheffort_byregion(agg_cpue, md2_region, show_plot = TRUE, facet_by = gear_code)
 ```
 
 … or you can define your own cusom regions.
@@ -182,7 +182,7 @@ custom_latlons <-
  )
 
 custom_regions <- as_region(custom_latlons)
-catcheffort_byregion(agg_cpue, custom_regions, show_plot = TRUE, facet_by = GEAR_CODE)
+catcheffort_byregion(agg_cpue, custom_regions, show_plot = TRUE, facet_by = gear_code)
 ```
 
 ## Get length and weight frequencies
@@ -245,7 +245,7 @@ labelling. Note these functions are automatically applied in the
 ``` r
 
 
-lookup_flagname(c("ID", "VN", "PH"))
+lookup_flags(c("ID", "VN", "PH"))
 lookup_species(c("YFT", "BET"))
 lookup_gears(c("L", "S", "P"))
 lookup_fleets(flag = "AU")
@@ -264,8 +264,8 @@ catch_data <- dplyr::bind_rows(
   get_ace(year = 2000:2025, gear = "S"),
   get_logbook_catch(year = 2000:2025, gear = "S")
 ) |>
-dplyr::filter(!FLAG_CODE %in% c("FJ", "EP", "PA"))
+dplyr::filter(!flag_code %in% c("FJ", "EP", "PA"))
 
 catch_data |>
-  plot_timeseries(colour_by = data_source, facet_by = FLAG_CODE, facet_scales = "free_y")
+  plot_timeseries(colour_by = data_source, facet_by = flag_code, facet_scales = "free_y")
 ```

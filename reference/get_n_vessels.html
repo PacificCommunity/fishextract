@@ -13,7 +13,7 @@ WHERE clause rather than matched literally."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">fishextract</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -76,7 +76,6 @@ ocean, flag state, gear type, and/or year. Filters are built via
 <span>  flag <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  gear <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  year <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  group_species <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  group_flags <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  group_gears <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  include_size_classes <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -106,10 +105,6 @@ returns all gears.</p></dd>
 <dt id="arg-year">year<a class="anchor" aria-label="anchor" href="#arg-year"></a></dt>
 <dd><p>Integer. Year to filter on. <code>NULL</code> (default) returns all
 years.</p></dd>
-
-
-<dt id="arg-group-species">group_species<a class="anchor" aria-label="anchor" href="#arg-group-species"></a></dt>
-<dd><p>Logical. Groups all selected species in the outputted <code>n_vessels</code>.</p></dd>
 
 
 <dt id="arg-group-flags">group_flags<a class="anchor" aria-label="anchor" href="#arg-group-flags"></a></dt>

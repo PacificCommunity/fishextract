@@ -1,8 +1,8 @@
-# Summarise ACE catch by ocean, flag, gear, species and year
+# Summarise ACE catch by ocean/EEZ, flag, fleet, gear, species and year
 
 Queries the ACE database and returns total catch (in metric tonnes),
-summed by ocean, flag, gear, species and year. Any filter left as `NULL`
-(the default) is not applied, so all values for that field are included.
+aggregated in the database. Any filter left as `NULL` is not applied, so
+all values for that field are included.
 
 ## Usage
 
@@ -34,115 +34,71 @@ get_ace(
 
 - ocean:
 
-  A character vector of ocean codes to filter on (e.g. `"WX"`), or
-  `NULL` (default) to include all oceans.
+  Character vector of ocean codes to filter on (e.g. `"WX"`), or `NULL`
+  to include all oceans. Ignored when `ungroup_eez = TRUE`. Default =
+  `"WX"`.
 
 - year:
 
-  A numeric or character vector of years to filter on (e.g.
-  `2024:2025`), or `NULL` (default) to include all years.
+  Numeric or character vector of years (e.g. `2024:2025`), or `NULL`
+  (default) for all years.
 
-- flag:
+- flag, fleet, gear, species:
 
-  A character vector of flag codes to filter on (e.g. `c("ID", "VN")`),
-  or `NULL` (default) to include all flags.
-
-- fleet:
-
-  A character vector of fleet codes to filter by.
-
-- gear:
-
-  A character vector of gear codes to filter on (e.g. `"L"` for
-  longline), or `NULL` (default) to include all gears.
-
-- species:
-
-  A character vector of species codes to filter on (e.g.
-  `c("YFT", "SKJ")`), or `NULL` (default) to include all species.
+  Character vectors of codes to filter on, or `NULL` (default) to
+  include all.
 
 - eez:
 
-  A character vector of country codes to filter the EEZ(s) where the
-  fishing has occured.
+  Character vector of EEZ codes to filter on. Only used when
+  `ungroup_eez = TRUE`.
 
 - in_archipelagic:
 
-  Logical. If `TRUE` filter for archipelagic waters only.
+  Logical. If `TRUE`, keep archipelagic waters only; if `FALSE`, exclude
+  them. `NULL` (default) applies no filter. Uses the ACE-by-EEZ tables,
+  which involve raising assumptions.
 
-- exclude_flag:
+- exclude_flag, exclude_fleet, exclude_gear, exclude_species,
+  exclude_eez:
 
-  Optional character vector of flag codes to exclude. Defaults to
-  `NULL`.
+  Character vectors of codes to exclude. `exclude_eez` is only used when
+  `ungroup_eez = TRUE`. Default = `NULL`.
 
-- exclude_fleet:
+- group_flags, group_fleets, group_gears, group_species:
 
-  Optional character vector of fleet codes to exclude. Defaults to
-  `NULL`.
-
-- exclude_gear:
-
-  Optional character vector of gear codes to exclude. Defaults to
-  `NULL`.
-
-- exclude_species:
-
-  Optional character vector of species codes to exclude. Defaults to
-  `NULL`.
-
-- exclude_eez:
-
-  Optional character vector of EEZ codes to exclude. Defaults to `NULL`.
-
-- group_flags:
-
-  Logical. If `TRUE`, return combined catch across all flags specified.
-  Default = `FALSE`.
-
-- group_fleets:
-
-  Logical. If `TRUE`, return combined catch across all fleets specified.
-  Default = `TRUE`.
-
-- group_gears:
-
-  Logical. If `TRUE`, return combined catch across all gears specified.
-  Default = `FALSE`.
-
-- group_species:
-
-  Logical. If `TRUE`, return combined catch across all species
-  specified. Default = `FALSE`.
+  Logical. If `TRUE`, catch is combined across all values of that field
+  and the column is omitted from the output. Defaults:
+  `group_fleets = TRUE`, others `FALSE`.
 
 - ungroup_eez:
 
-  Logical. If `TRUE`, ACE will be ungrouped into the EEZs where the
-  catch occured. Default = `FALSE`.
+  Logical. If `TRUE`, catch is returned by the EEZ in which it occurred
+  (`eez_code`) rather than by ocean. Default = `FALSE`.
 
 - show_sql:
 
-  Logical. If `TRUE`, prints the SQL code used to extract the data.
+  Logical. If `TRUE`, prints the SQL used to extract the data.
 
 ## Value
 
 A
 [`tibble::tibble()`](https://tibble.tidyverse.org/reference/tibble.html)
-with columns `OCEAN_CODE`, `FLAG_CODE`, `GEAR_CODE`, `SP_CODE`, `YY` and
-`sum_catch_mt`, one row per unique combination of ocean, flag, gear,
-species and year present in the (filtered) data. *Note*: if any of the
-grouping arguements (e.g., `group_species` or `group_flags`) are set to
-`TRUE`, these columns will be omitted from the output tibble.
+with one row per unique combination of the ungrouped fields. Possible
+columns are `ocean_code`, `flag_code`, `fleet_code`, `eez_code`,
+`in_arch`, `gear_code`, `sp_code` and `year`, plus `catch_mt` (catch in
+metric tonnes) and `data_source`. Fields that are grouped (e.g.
+`group_species = TRUE`) are omitted.
 
 ## Details
 
-Assumes `FLAG_CODE` is a column on `ace.A_ACE`. If it instead lives on
-`ace.A_ACE_CATCH` or another joined table, update the SQL accordingly.
+Assumes `.sql_filter(column, values, exclude = FALSE)` returns a valid
+SQL condition for any input, including `NULL` (e.g. `"1 = 1"`).
 
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
-# Filter on everything
 get_ace(
   ocean   = "WX",
   flag    = c("ID", "VN"),
@@ -151,7 +107,10 @@ get_ace(
   year    = 2024:2025
 )
 
-# No filters at all — all oceans, flags, gears, species and years
-get_ace()
+# All oceans, flags, gears, species and years
+get_ace(ocean = NULL)
+
+# Catch by EEZ, combined across gears
+get_ace(ungroup_eez = TRUE, group_gears = TRUE, year = 2024)
 } # }
 ```

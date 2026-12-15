@@ -14,7 +14,7 @@ label_lookup(var_name, abbreviate_flags = FALSE)
 
 - var_name:
 
-  String. Column name, e.g. `"GEAR_CODE"`.
+  String. Column name, e.g. `"gear_code"`.
 
 - abbreviate_flags:
 

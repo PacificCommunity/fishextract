@@ -12,6 +12,7 @@ catcheffort_byregion(
   catcheffort,
   assessment_region,
   crs = 4326,
+  cell_size = NULL,
   show_plot = FALSE,
   ...
 )
@@ -23,8 +24,8 @@ catcheffort_byregion(
 
   A data frame of gridded catch and effort, such as the output of
   [`get_aggregated_catcheffort()`](https://pacificcommunity.github.io/fishextract/reference/get_aggregated_catcheffort.md).
-  Must contain the columns `lond`, `latd`, `SP_CODE`, `GEAR_CODE`,
-  `sum_catch_mt`, `hhooks`, `VESS_N`, `days` and `sets`.
+  Must contain the columns `lon360`, `lat`, `sp_code`, `gear_code`,
+  `catch_mt`, `hooks_n`, `vessels_n`, `days` and `sets`.
 
 - assessment_region:
 
@@ -40,6 +41,15 @@ catcheffort_byregion(
   [`sf::st_as_sf()`](https://r-spatial.github.io/sf/reference/st_as_sf.html).
   Defaults to `4326` (WGS 84).
 
+- cell_size:
+
+  Integer. Value of the gridcell (e.g., a value of 5 represents a 5x5
+  grid). Default value is NULL, in which case it is estimated based on
+  the minimum distance between latitude values. Note this can cause
+  issues if you only have very sparse grid cells (i.e., if only four
+  gridcells that are more than 10 degrees apart the estimated gridcell
+  size would be 10x10 degrees.)
+
 - show_plot:
 
   Logical. If `TRUE`, prints a map of the aggregated catch overlaid with
@@ -49,20 +59,20 @@ catcheffort_byregion(
 
   Additional arguments passed to
   [`plot_aggregate()`](https://pacificcommunity.github.io/fishextract/reference/plot_aggregate.md)
-  when `show_plot = TRUE`, for example `facet_by = GEAR_CODE`. Ignored
+  when `show_plot = TRUE`, for example `facet_by = gear_code`. Ignored
   otherwise.
 
 ## Value
 
-A tibble with one row per combination of `region_id`, `SP_CODE` and
-`GEAR_CODE`, containing the summed `sum_catch_mt`, `hhooks`, `VESS_N`,
+A tibble with one row per combination of `region_id`, `sp_code` and
+`gear_code`, containing the summed `catch_mt`, `hooks_n`, `vessels_n`,
 `days` and `sets`. Combinations with no data are filled with `0`.
 
 ## Details
 
 Grid cells are assigned to regions using their centre point. The cell
-size is taken as the smallest gap between unique `latd` values, and each
-coordinate is shifted by half that gap (`lond`/`latd` are assumed to be
+size is taken as the smallest gap between unique `lat` values, and each
+coordinate is shifted by half that gap (`lon360`/`lat` are assumed to be
 the south-west corner of each cell, and the same resolution is assumed
 for longitude). Because centres sit away from the cell edges, cells are
 not lost when a region boundary lies on a grid line (for example, at
@@ -74,9 +84,9 @@ Cells are matched with
 so any cell centre falling exactly on a region boundary, or outside
 every region, is dropped.
 
-`VESS_N` is summed across cells, so vessels operating in more than one
-cell are counted more than once. Treat it as vessel-cell counts rather
-than unique vessels.
+`vessels_n` is summed across cells, so vessels operating in more than
+one cell are counted more than once. Treat it as vessel-cell counts
+rather than unique vessels.
 
 ## See also
 
@@ -114,6 +124,6 @@ y <- as_region(bb)
 # y <- get_md2_shp(model_id = 130)
 
 # Aggregate and plot, faceting the map by gear
-catcheffort_byregion(x, y, show_plot = TRUE, facet_by = GEAR_CODE)
+catcheffort_byregion(x, y, show_plot = TRUE, facet_by = gear_code)
 } # }
 ```

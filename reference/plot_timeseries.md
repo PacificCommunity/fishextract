@@ -1,6 +1,6 @@
 # Plot a timeseries from a given data extract
 
-Sums a value column by year (`YY`) and, optionally, by a colouring
+Sums a value column by year (`year`) and, optionally, by a colouring
 and/or faceting variable, then draws the result as a line-and-point
 plot. Colours and facet labels are looked up from the package's internal
 lookups where available.
@@ -24,13 +24,13 @@ plot_timeseries(
 - data:
 
   A tibble extracted from one of the `fishextract::get_*` functions.
-  Must contain a `YY` column (year) and the column to be plotted.
+  Must contain a `year` column (year) and the column to be plotted.
 
 - value_col:
 
   \<[`data-masking`](https://rlang.r-lib.org/reference/args_data_masking.html)\>
   Column to sum and plot on the y-axis, supplied unquoted. If `NULL`
-  (default), it is detected from `data`: `sum_catch_mt` if present,
+  (default), it is detected from `data`: `catch_mt` if present,
   otherwise `n_vessels`. An error is raised if neither is found.
 
 - colour_by:

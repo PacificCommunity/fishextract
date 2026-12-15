@@ -64,7 +64,7 @@ calculate_logbook_coverage(
 - group_species:
 
   Logical. If `TRUE`, catch is summed across all species within each
-  remaining grouping (i.e. `SP_CODE` is dropped before summarising).
+  remaining grouping (i.e. `sp_code` is dropped before summarising).
   Defaults to `FALSE`.
 
 - ...:
@@ -90,7 +90,7 @@ using the same flag/gear/species/year filters. The two are
 with missing catch values filled to zero via
 [`tidyr::replace_na()`](https://tidyr.tidyverse.org/reference/replace_na.html).
 If `group_species = TRUE`, `logbook_catch` is re-summed across species
-(`SP_CODE` dropped from the grouping); a `coverage` column is then
+(`sp_code` dropped from the grouping); a `coverage` column is then
 calculated as the proportional difference between ACE and logbook catch.
 
 ## Examples

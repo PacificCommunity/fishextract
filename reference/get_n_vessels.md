@@ -13,7 +13,6 @@ get_n_vessels(
   flag = NULL,
   gear = NULL,
   year = NULL,
-  group_species = FALSE,
   group_flags = FALSE,
   group_gears = FALSE,
   include_size_classes = TRUE,
@@ -39,10 +38,6 @@ get_n_vessels(
 - year:
 
   Integer. Year to filter on. `NULL` (default) returns all years.
-
-- group_species:
-
-  Logical. Groups all selected species in the outputted `n_vessels`.
 
 - group_flags:
 

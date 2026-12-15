@@ -13,7 +13,7 @@ ACE catch."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">fishextract</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -129,7 +129,7 @@ Defaults to <code>NULL</code>.</p></dd>
 
 <dt id="arg-group-species">group_species<a class="anchor" aria-label="anchor" href="#arg-group-species"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, catch is summed across all
-species within each remaining grouping (i.e. <code>SP_CODE</code> is dropped
+species within each remaining grouping (i.e. <code>sp_code</code> is dropped
 before summarising). Defaults to <code>FALSE</code>.</p></dd>
 
 
@@ -151,7 +151,7 @@ the database server and connection</p></dd>
 The two are <code>full_join()</code>ed so that strata present in only one source
 are retained, with missing catch values filled to zero via
 <code><a href="https://tidyr.tidyverse.org/reference/replace_na.html" class="external-link">tidyr::replace_na()</a></code>. If <code>group_species = TRUE</code>, <code>logbook_catch</code> is
-re-summed across species (<code>SP_CODE</code> dropped from the grouping); a
+re-summed across species (<code>sp_code</code> dropped from the grouping); a
 <code>coverage</code> column is then calculated as the proportional difference
 between ACE and logbook catch.</p>
     </div>

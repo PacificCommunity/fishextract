@@ -19,7 +19,8 @@
 - [`db_summary()`](https://pacificcommunity.github.io/fishextract/reference/db_summary.md)
   : Summarise the tables and columns in a database
 - [`get_ace()`](https://pacificcommunity.github.io/fishextract/reference/get_ace.md)
-  : Summarise ACE catch by ocean, flag, gear, species and year
+  : Summarise ACE catch by ocean/EEZ, flag, fleet, gear, species and
+  year
 - [`get_aggregated_catch()`](https://pacificcommunity.github.io/fishextract/reference/get_aggregated_catch.md)
   : Pull 5x5 aggregated catch data
 - [`get_aggregated_catcheffort()`](https://pacificcommunity.github.io/fishextract/reference/get_aggregated_catcheffort.md)
@@ -37,6 +38,8 @@
   : Extract MD2 shape file for a given model number or species
 - [`get_n_vessels()`](https://pacificcommunity.github.io/fishextract/reference/get_n_vessels.md)
   : Count vessels by ocean, flag, gear, and year
+- [`get_vms()`](https://pacificcommunity.github.io/fishextract/reference/get_vms.md)
+  : Get VMS trip and effort data
 - [`get_weights()`](https://pacificcommunity.github.io/fishextract/reference/get_weights.md)
   : Get weight-frequency data
 - [`label_lookup()`](https://pacificcommunity.github.io/fishextract/reference/label_lookup.md)
@@ -48,7 +51,7 @@
 - [`lon_to_360()`](https://pacificcommunity.github.io/fishextract/reference/lon_to_360.md)
   : Convert decimal longitude (-180 to 180) to 0-360 for Pacific-centred
   maps
-- [`lookup_flagname()`](https://pacificcommunity.github.io/fishextract/reference/lookup_flagname.md)
+- [`lookup_flags()`](https://pacificcommunity.github.io/fishextract/reference/lookup_flags.md)
   : Look up flag (country) names by code
 - [`lookup_fleets()`](https://pacificcommunity.github.io/fishextract/reference/lookup_fleets.md)
   : Look up all the fleets for a given country or gear

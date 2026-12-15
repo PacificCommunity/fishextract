@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">fishextract</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,12 +56,39 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="fishextract-development-version">fishextract (development version)<a class="anchor" aria-label="anchor" href="#fishextract-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.0.0" id="fishextract-100">fishextract 1.0.0<a class="anchor" aria-label="anchor" href="#fishextract-100"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-1-0-0">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-1-0-0"></a></h3>
+<ul><li>standardise column names that are outputted from the <code>get_*</code> and <code>lookup_*</code> functions
+<ul><li>
+<code>*_id</code> = unique identifier (no realworld meaning)</li>
+<li>
+<code>*_code</code> = readable shorthand code (e.g., <code>gear_code</code> = “L”) that can be used in the lookup tables</li>
+<li>
+<code>*_name</code> = readable description (e.g., <code>gear_name</code> = “Longline”)</li>
+<li>
+<code>*_mt</code> = unit of metric tonnes</li>
+<li>
+<code>*_n</code> = count of something (e.g., <code>hooks_n</code>)</li>
+</ul></li>
+<li>renamed the function <code>lookup_flagnames()</code> to <code><a href="../reference/lookup_flags.html">lookup_flags()</a></code> to be consistent with the other lookup functions</li>
+</ul></div>
+<div class="section level3">
+<h3 id="new-features-1-0-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-0-0"></a></h3>
+<ul><li>add <code><a href="../reference/get_vms.html">get_vms()</a></code> function to extract VMS information</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-1-0-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-0-0"></a></h3>
 <ul><li>
 <code><a href="../reference/get_logbook_catch.html">get_logbook_catch()</a></code> bug fix; now correct decimal conversion of kg to tonnes without rounding error</li>
-<li>add <code>get_vms()</code> function to extract VMS information</li>
 </ul></div>
-  </main></div>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.0.0.9000" id="fishextract-0009000">fishextract 0.0.0.9000<a class="anchor" aria-label="anchor" href="#fishextract-0009000"></a></h2>
+<ul><li>development version</li>
+</ul></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">

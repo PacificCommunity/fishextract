@@ -69,15 +69,15 @@ get_logbook_effort(
 A tibble with one row per flag/year/species/gear combination,
 containing:
 
-- FLAG_CODE:
+- flag_code:
 
   Flag code.
 
-- YY:
+- year:
 
   Year.
 
-- SP_CODE:
+- sp_code:
 
   Species code.
 
@@ -85,7 +85,7 @@ containing:
 
   The effort column(s) are determined by the gear_code provided
 
-- GEAR_CODE:
+- gear_code:
 
   Gear code (`"P"`, `"S"`, `"L"`, or `"T"`).
 

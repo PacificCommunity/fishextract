@@ -94,9 +94,8 @@ get_aggregated_catch(
 
 ## Value
 
-A data frame with columns `FLAG_CODE`, `GEAR_CODE`, `SP_CODE`, `YY`,
-`sum_catch_mt`, `latd`, `lond`, and `data_source`
-(`"aggregated_catch"`).
+A data frame with columns `flag_code`, `gear_code`, `sp_code`, `year`,
+`catch_mt`, `lat`, `lon360`, and `data_source` (`"aggregated_catch"`).
 
 ## Examples
 

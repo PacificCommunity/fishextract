@@ -19,7 +19,7 @@ abbreviate_flagname(country_name)
 - country_name:
 
   Character vector of country names, as returned by
-  [`lookup_flagname()`](https://pacificcommunity.github.io/fishextract/reference/lookup_flagname.md).
+  [`lookup_flags()`](https://pacificcommunity.github.io/fishextract/reference/lookup_flags.md).
 
 ## Value
 
