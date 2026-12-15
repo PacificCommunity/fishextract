@@ -48,7 +48,7 @@ get_aggregated_effort <- function(
   ...
 ) {
   # verify the inputted gear list
-  gear <- match.arg(gear, lookup_gears()$GEAR_CODE, several.ok = TRUE)
+  gear <- match.arg(gear, lookup_gears()$gear_code, several.ok = TRUE)
 
   # fix at the all table for now
   # can modify function later to extract the higher resoulation for S gear (if required)
