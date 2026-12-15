@@ -25,7 +25,7 @@ get_vms <- function(
    e.month, 
    e.rfmo, 
    e.non_fishing_period_applied,
-   vi.flag_id
+   vi.flag_id AS flag_code
   FROM vms.vms_trips t
   INNER JOIN vms.vms_trip_efforts e ON e.vms_trip_id = t.vms_trip_id
   INNER JOIN ref.vessel_instances vi ON vi.vessel_id = t.vessel_id
