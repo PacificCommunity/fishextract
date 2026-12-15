@@ -82,18 +82,23 @@ get_logbook_effort <- function(
     gear_grouping <- if (.gear == "O") "GEAR_CODE," else ""
 
     fleet_col <- if (.gear == "O") {
-      "NULL AS FLEET_CODE"
+      "NULL AS fleet_code"
     } else {
-      "FLEET_CODE"
+      "FLEET_CODE AS fleet_code"
     }
     fleet_grouping <- dplyr::if_else(.gear == "O", "", "FLEET_CODE,")
 
     gear_effort_cols <- list(
       L = c("hooks_n", "hk_bt_flt_n"),
-      S = c("school_id", "set_time", "end_set_time", "effort_factor"),
+      S = c(
+        "school_id AS school_code",
+        "set_time",
+        "end_set_time",
+        "effort_factor"
+      ),
       P = "bait",
       T = character(),
-      O = c("set_time", "school_id", "hooks_n", "hk_bt_flt_n")
+      O = c("set_time", "school_id AS school_code", "hooks_n", "hk_bt_flt_n")
     )
     all_effort_cols <- unique(unlist(gear_effort_cols))
 
@@ -101,40 +106,42 @@ get_logbook_effort <- function(
       dplyr::if_else(
         all_effort_cols %in% gear_effort_cols[[.gear]],
         all_effort_cols,
-        paste("NULL AS", all_effort_cols)
+        paste("NULL AS", .remove_oldname(all_effort_cols))
       ) |>
       stringr::str_flatten(", \n  ")
 
     effort_names <- stringr::str_flatten(all_effort_cols, ", \n  ")
 
+    effort_names_only <- stringr::str_remove_all(effort_names, "[A-Za-z_]* AS ")
+
     activity_id_col <- stringr::str_glue(
       "{tolower(ifelse(.gear=='O', 'L', .gear))}_activity_id"
     )
-    switch(
-      .gear,
-      L = "l_activity_id AS act_id, hooks_n, hk_bt_flt_n",
-      S = "s_activity_id AS act_id, school_id,  set_time, end_set_time, effort_factor",
-      P = "p_activity_id AS act_id, bait",
-      T = "t_atvitity_id AS act_id",
-      O = "l_activity_id AS act_id, set_time, school_id, hooks_n, hk_bt_flt_n"
-    )
+    # switch(
+    #   .gear,
+    #   L = "l_activity_id AS act_id, hooks_n, hk_bt_flt_n",
+    #   S = "s_activity_id AS act_id, school_id AS school_code,  set_time, end_set_time, effort_factor",
+    #   P = "p_activity_id AS act_id, bait",
+    #   T = "t_atvitity_id AS act_id",
+    #   O = "l_activity_id AS act_id, set_time, school_id AS school_code, hooks_n, hk_bt_flt_n"
+    # )
 
     glue::glue(
       "
      SELECT 
-      FLAG_CODE,
+      FLAG_CODE AS flag_code,
       {fleet_col},
-      YY,
-      logdate, 
+      YY AS year,
+      logdate AS date, 
       vessel_id, 
       vessel_name, 
-      {gear_select} AS GEAR_CODE,
-      {effort_names},
+      {gear_select} AS gear_code,
+      {effort_names_only},
       trip_id, 
       set_id,
-      activity_desc,
+      activity_desc AS activity_name,
       latd,
-      lond,
+      CAST(lond AS DECIMAL(9,6)) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360,
       eez_code
       FROM (
     SELECT 

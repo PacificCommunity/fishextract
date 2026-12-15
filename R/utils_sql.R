@@ -61,3 +61,15 @@
 
   invisible(cleaned)
 }
+
+# given a vector of columns with renames (i.e., with ... AS ...) then remove the second part
+# so only used in the grouping variable part
+.remove_rename <- function(x) {
+  stringr::str_remove(x, "AS\\s(.*)$") |>
+    stringr::str_trim()
+}
+
+.remove_oldname <- function(x) {
+  stringr::str_remove(x, "^(.*)\\sAS\\s") |>
+    stringr::str_trim()
+}
