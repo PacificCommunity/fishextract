@@ -1,4 +1,4 @@
-# fishextract 0.0.0.9000
+# fishextract 1.0.0
 
 ## Breaking changes
 
@@ -18,4 +18,6 @@
 
 * `get_logbook_catch()` bug fix; now correct decimal conversion of kg to tonnes without rounding error
 
+# fishextract 0.0.0.9000
 
+* development version
