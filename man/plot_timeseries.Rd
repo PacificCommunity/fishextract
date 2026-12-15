@@ -16,12 +16,12 @@ plot_timeseries(
 }
 \arguments{
 \item{data}{A tibble extracted from one of the \verb{fishextract::get_*}
-functions. Must contain a \code{YY} column (year) and the column to be
+functions. Must contain a \code{year} column (year) and the column to be
 plotted.}
 
 \item{value_col}{<\code{\link[rlang:args_data_masking]{data-masking}}> Column to sum
 and plot on the y-axis, supplied unquoted. If \code{NULL} (default), it is
-detected from \code{data}: \code{sum_catch_mt} if present, otherwise \code{n_vessels}.
+detected from \code{data}: \code{catch_mt} if present, otherwise \code{n_vessels}.
 An error is raised if neither is found.}
 
 \item{colour_by}{<\code{\link[rlang:args_data_masking]{data-masking}}> Optional
@@ -47,7 +47,7 @@ to \code{\link[base:pretty]{base::pretty()}}. Defaults to \code{5}.}
 A \code{ggplot} object.
 }
 \description{
-Sums a value column by year (\code{YY}) and, optionally, by a colouring and/or
+Sums a value column by year (\code{year}) and, optionally, by a colouring and/or
 faceting variable, then draws the result as a line-and-point plot. Colours
 and facet labels are looked up from the package's internal lookups where
 available.

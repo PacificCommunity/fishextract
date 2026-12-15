@@ -41,7 +41,7 @@ Defaults to \code{NULL}.}
 Defaults to \code{NULL}.}
 
 \item{group_species}{Logical. If \code{TRUE}, catch is summed across all
-species within each remaining grouping (i.e. \code{SP_CODE} is dropped
+species within each remaining grouping (i.e. \code{sp_code} is dropped
 before summarising). Defaults to \code{FALSE}.}
 
 \item{...}{optional arguments that get passed to \code{db_query()} such as
@@ -64,7 +64,7 @@ ACE catch.
 The two are \code{full_join()}ed so that strata present in only one source
 are retained, with missing catch values filled to zero via
 \code{tidyr::replace_na()}. If \code{group_species = TRUE}, \code{logbook_catch} is
-re-summed across species (\code{SP_CODE} dropped from the grouping); a
+re-summed across species (\code{sp_code} dropped from the grouping); a
 \code{coverage} column is then calculated as the proportional difference
 between ACE and logbook catch.
 }

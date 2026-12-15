@@ -7,7 +7,7 @@
 #' automatically, and the plot can optionally be faceted.
 #'
 #' @param aggregated_data A data frame of catch data with, at minimum,
-#'   `latd`, `lond` and `sum_catch_mt` columns.
+#'   `lat`, `lon360` and `catch_mt` columns.
 #' @param var A string to indicate the column used for plotting
 #' @param colour_by <[`data-masked`][rlang::args_data_masking]> Column used
 #'   to fill and split each pie into wedges (e.g. species code). Set to
@@ -34,13 +34,13 @@
 #'
 #' agg_catch <- get_aggregated_catch(year = 2020:2023, species = c("YFT", "SKJ"))
 #' plot_aggregate(agg_catch)
-#' plot_aggregate(agg_catch, colour_by = SP_CODE, facet_by = year)
+#' plot_aggregate(agg_catch, colour_by = sp_code, facet_by = year)
 #'
 #'
 #' @export
 plot_aggregate <- function(
   aggregated_data,
-  var = "sum_catch_mt",
+  var = "catch_mt",
   colour_by = NULL,
   facet_by = NULL,
   pie_radius = NULL,
@@ -52,10 +52,14 @@ plot_aggregate <- function(
   var_lab = NULL,
   cell_size = 5
 ) {
-  if (!is.numeric(cell_size) || length(cell_size) != 1 || cell_size <= 0) {
+  if (
+    !is.numeric(cell_size) ||
+      length(cell_size) != 1 ||
+      !is.finite(cell_size) ||
+      cell_size <= 0
+  ) {
     cli::cli_abort("{.arg cell_size} must be a single positive number.")
   }
-
   .pad_range <- function(x, buffer, min_width = 20) {
     rng <- range(x, finite = TRUE)
     pad <- buffer * max(diff(rng), min_width)
@@ -63,8 +67,8 @@ plot_aggregate <- function(
   }
 
   xlim <- xlim %||%
-    .pad_range(lon_to_360(aggregated_data$lond), lim_buffer)
-  ylim <- ylim %||% .pad_range(aggregated_data$latd, lim_buffer)
+    .pad_range(lon_to_360(aggregated_data$lon360), lim_buffer)
+  ylim <- ylim %||% .pad_range(aggregated_data$lat, lim_buffer)
 
   # legend position
   x0 <- max(xlim) - 0.2 * diff(xlim)
@@ -80,26 +84,25 @@ plot_aggregate <- function(
   fill_labels <- if (has_colour) label_lookup(colour_var)
 
   lookup_title <- c(
-    "sum_catch_mt" = "Total catch (mt)",
-    "hhooks" = "# Hooks",
+    "catch_mt" = "Total catch (mt)",
+    "hooks_n" = "# Hooks",
     "days" = "# days",
     "sets" = "# sets"
   )
   variable_label <- var_lab %||% unname(lookup_title[var])
 
-  group_vars <- c("latd", "lond", colour_var, facet_var)
+  group_vars <- c("lat", "lon360", colour_var, facet_var)
   pie_vars <- setdiff(group_vars, colour_var)
 
   pie_data <-
     aggregated_data |>
-    dplyr::filter(is.finite(latd), is.finite(lond)) |>
+    dplyr::filter(is.finite(lat), is.finite(lon360)) |>
     dplyr::summarise(
       yval = sum(.data[[var]], na.rm = TRUE),
       .by = dplyr::all_of(group_vars)
     ) |>
     dplyr::filter(yval > 0) |>
     dplyr::mutate(
-      lond_360 = lon_to_360(lond),
       total_yval = sum(yval),
       r = sqrt(total_yval) / 150,
       prop = yval / total_yval,
@@ -124,8 +127,8 @@ plot_aggregate <- function(
       p +
       ggforce::geom_arc_bar(
         mapping = ggplot2::aes(
-          x0 = lond_360 + offset,
-          y0 = latd + offset,
+          x0 = lon360 + offset,
+          y0 = lat + offset,
           r0 = 0,
           r = r * pie_radius,
           start = start,
@@ -159,8 +162,8 @@ plot_aggregate <- function(
     tile_layer <-
       ggplot2::geom_tile(
         mapping = ggplot2::aes(
-          x = lond_360 + offset,
-          y = latd + offset,
+          x = lon360 + offset,
+          y = lat + offset,
           fill = total_yval
         ),
         data = pie_data,

@@ -2,7 +2,7 @@
 % Please edit documentation in R/get_ace.R
 \name{get_ace}
 \alias{get_ace}
-\title{Summarise ACE catch by ocean, flag, gear, species and year}
+\title{Summarise ACE catch by ocean/EEZ, flag, fleet, gear, species and year}
 \usage{
 get_ace(
   ocean = "WX",
@@ -27,73 +27,54 @@ get_ace(
 )
 }
 \arguments{
-\item{ocean}{A character vector of ocean codes to filter on (e.g.
-\code{"WX"}), or \code{NULL} (default) to include all oceans.}
+\item{ocean}{Character vector of ocean codes to filter on (e.g. \code{"WX"}),
+or \code{NULL} to include all oceans. Ignored when \code{ungroup_eez = TRUE}.
+Default = \code{"WX"}.}
 
-\item{year}{A numeric or character vector of years to filter on (e.g.
-\code{2024:2025}), or \code{NULL} (default) to include all years.}
+\item{year}{Numeric or character vector of years (e.g. \code{2024:2025}), or
+\code{NULL} (default) for all years.}
 
-\item{flag}{A character vector of flag codes to filter on (e.g.
-\code{c("ID", "VN")}), or \code{NULL} (default) to include all flags.}
+\item{flag, fleet, gear, species}{Character vectors of codes to filter on, or
+\code{NULL} (default) to include all.}
 
-\item{fleet}{A character vector of fleet codes to filter by.}
+\item{eez}{Character vector of EEZ codes to filter on. Only used when
+\code{ungroup_eez = TRUE}.}
 
-\item{gear}{A character vector of gear codes to filter on (e.g. \code{"L"}
-for longline), or \code{NULL} (default) to include all gears.}
+\item{in_archipelagic}{Logical. If \code{TRUE}, keep archipelagic waters only;
+if \code{FALSE}, exclude them. \code{NULL} (default) applies no filter. Uses the
+ACE-by-EEZ tables, which involve raising assumptions.}
 
-\item{species}{A character vector of species codes to filter on (e.g.
-\code{c("YFT", "SKJ")}), or \code{NULL} (default) to include all species.}
+\item{exclude_flag, exclude_fleet, exclude_gear, exclude_species, exclude_eez}{Character vectors of codes to exclude. \code{exclude_eez} is only used when
+\code{ungroup_eez = TRUE}. Default = \code{NULL}.}
 
-\item{eez}{A character vector of country codes to filter the EEZ(s) where the fishing has occured.}
+\item{group_flags, group_fleets, group_gears, group_species}{Logical. If
+\code{TRUE}, catch is combined across all values of that field and the column
+is omitted from the output. Defaults: \code{group_fleets = TRUE}, others
+\code{FALSE}.}
 
-\item{in_archipelagic}{Logical. If \code{TRUE} filter for archipelagic waters only.}
+\item{ungroup_eez}{Logical. If \code{TRUE}, catch is returned by the EEZ in which
+it occurred (\code{eez_code}) rather than by ocean. Default = \code{FALSE}.}
 
-\item{exclude_flag}{Optional character vector of flag codes to exclude.
-Defaults to \code{NULL}.}
-
-\item{exclude_fleet}{Optional character vector of fleet codes to exclude.
-Defaults to \code{NULL}.}
-
-\item{exclude_gear}{Optional character vector of gear codes to exclude.
-Defaults to \code{NULL}.}
-
-\item{exclude_species}{Optional character vector of species codes to
-exclude. Defaults to \code{NULL}.}
-
-\item{exclude_eez}{Optional character vector of EEZ codes to exclude. Defaults to \code{NULL}.}
-
-\item{group_flags}{Logical. If \code{TRUE}, return combined catch across all flags specified. Default = \code{FALSE}.}
-
-\item{group_fleets}{Logical. If \code{TRUE}, return combined catch across all fleets specified. Default = \code{TRUE}.}
-
-\item{group_gears}{Logical. If \code{TRUE}, return combined catch across all gears specified. Default = \code{FALSE}.}
-
-\item{group_species}{Logical. If \code{TRUE}, return combined catch across all species specified. Default = \code{FALSE}.}
-
-\item{ungroup_eez}{Logical. If \code{TRUE}, ACE will be ungrouped into the EEZs where the catch occured. Default = \code{FALSE}.}
-
-\item{show_sql}{Logical.  If \code{TRUE}, prints the SQL code used to extract the data.}
+\item{show_sql}{Logical. If \code{TRUE}, prints the SQL used to extract the data.}
 }
 \value{
-A \code{\link[tibble:tibble]{tibble::tibble()}} with columns \code{OCEAN_CODE}, \code{FLAG_CODE},
-\code{GEAR_CODE}, \code{SP_CODE}, \code{YY} and \code{sum_catch_mt}, one row per unique
-combination of ocean, flag, gear, species and year present in the
-(filtered) data. \emph{Note}: if any of the grouping arguements (e.g., \code{group_species}
-or \code{group_flags}) are set to \code{TRUE}, these columns will be omitted from the
-output tibble.
+A \code{\link[tibble:tibble]{tibble::tibble()}} with one row per unique combination of the
+ungrouped fields. Possible columns are \code{ocean_code}, \code{flag_code},
+\code{fleet_code}, \code{eez_code}, \code{in_arch}, \code{gear_code}, \code{sp_code} and
+\code{year}, plus \code{catch_mt} (catch in metric tonnes) and \code{data_source}.
+Fields that are grouped (e.g. \code{group_species = TRUE}) are omitted.
 }
 \description{
 Queries the ACE database and returns total catch (in metric tonnes),
-summed by ocean, flag, gear, species and year. Any filter left as \code{NULL}
-(the default) is not applied, so all values for that field are included.
+aggregated in the database. Any filter left as \code{NULL} is not applied, so
+all values for that field are included.
 }
 \details{
-Assumes \code{FLAG_CODE} is a column on \code{ace.A_ACE}. If it instead lives on
-\code{ace.A_ACE_CATCH} or another joined table, update the SQL accordingly.
+Assumes \code{.sql_filter(column, values, exclude = FALSE)} returns a valid SQL
+condition for any input, including \code{NULL} (e.g. \code{"1 = 1"}).
 }
 \examples{
 \dontrun{
-# Filter on everything
 get_ace(
   ocean   = "WX",
   flag    = c("ID", "VN"),
@@ -102,8 +83,11 @@ get_ace(
   year    = 2024:2025
 )
 
-# No filters at all — all oceans, flags, gears, species and years
-get_ace()
+# All oceans, flags, gears, species and years
+get_ace(ocean = NULL)
+
+# Catch by EEZ, combined across gears
+get_ace(ungroup_eez = TRUE, group_gears = TRUE, year = 2024)
 }
 
 }

@@ -8,14 +8,15 @@ catcheffort_byregion(
   catcheffort,
   assessment_region,
   crs = 4326,
+  cell_size = NULL,
   show_plot = FALSE,
   ...
 )
 }
 \arguments{
 \item{catcheffort}{A data frame of gridded catch and effort, such as the
-output of \code{\link[=get_aggregated_catcheffort]{get_aggregated_catcheffort()}}. Must contain the columns \code{lond},
-\code{latd}, \code{SP_CODE}, \code{GEAR_CODE}, \code{sum_catch_mt}, \code{hhooks}, \code{VESS_N}, \code{days}
+output of \code{\link[=get_aggregated_catcheffort]{get_aggregated_catcheffort()}}. Must contain the columns \code{lon360},
+\code{lat}, \code{sp_code}, \code{gear_code}, \code{catch_mt}, \code{hooks_n}, \code{vessels_n}, \code{days}
 and \code{sets}.}
 
 \item{assessment_region}{An \code{sf} object of assessment region polygons with a
@@ -30,11 +31,11 @@ overlaid with the assessment regions before aggregating. Defaults to
 \code{FALSE}.}
 
 \item{...}{Additional arguments passed to \code{\link[=plot_aggregate]{plot_aggregate()}} when
-\code{show_plot = TRUE}, for example \code{facet_by = GEAR_CODE}. Ignored otherwise.}
+\code{show_plot = TRUE}, for example \code{facet_by = gear_code}. Ignored otherwise.}
 }
 \value{
-A tibble with one row per combination of \code{region_id}, \code{SP_CODE} and
-\code{GEAR_CODE}, containing the summed \code{sum_catch_mt}, \code{hhooks}, \code{VESS_N},
+A tibble with one row per combination of \code{region_id}, \code{sp_code} and
+\code{gear_code}, containing the summed \code{catch_mt}, \code{hooks_n}, \code{vessels_n},
 \code{days} and \code{sets}. Combinations with no data are filled with \code{0}.
 }
 \description{
@@ -44,8 +45,8 @@ combination are retained with zeros, so the output is a complete grid.
 }
 \details{
 Grid cells are assigned to regions using their centre point. The cell size is
-taken as the smallest gap between unique \code{latd} values, and each coordinate
-is shifted by half that gap (\code{lond}/\code{latd} are assumed to be the
+taken as the smallest gap between unique \code{lat} values, and each coordinate
+is shifted by half that gap (\code{lon360}/\code{lat} are assumed to be the
 south-west corner of each cell, and the same resolution is assumed for
 longitude). Because centres sit away from the cell edges, cells are not
 lost when a region boundary lies on a grid line (for example, at 150°).
@@ -55,7 +56,7 @@ whichever region contains its centre.
 Cells are matched with \code{\link[sf:st_within]{sf::st_within()}}, so any cell centre falling
 exactly on a region boundary, or outside every region, is dropped.
 
-\code{VESS_N} is summed across cells, so vessels operating in more than one cell
+\code{vessels_n} is summed across cells, so vessels operating in more than one cell
 are counted more than once. Treat it as vessel-cell counts rather than
 unique vessels.
 }
@@ -87,7 +88,7 @@ y <- as_region(bb)
 # y <- get_md2_shp(model_id = 130)
 
 # Aggregate and plot, faceting the map by gear
-catcheffort_byregion(x, y, show_plot = TRUE, facet_by = GEAR_CODE)
+catcheffort_byregion(x, y, show_plot = TRUE, facet_by = gear_code)
 }
 }
 \seealso{

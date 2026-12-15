@@ -60,8 +60,8 @@ exclude. Defaults to \code{NULL}.}
 the database server and connection}
 }
 \value{
-A data frame with columns \code{FLAG_CODE}, \code{GEAR_CODE}, \code{SP_CODE},
-\code{YY}, \code{sum_catch_mt}, \code{latd}, \code{lond}, and \code{data_source}
+A data frame with columns \code{flag_code}, \code{gear_code}, \code{sp_code},
+\code{year}, \code{catch_mt}, \code{lat}, \code{lon360}, and \code{data_source}
 (\code{"aggregated_catch"}).
 }
 \description{

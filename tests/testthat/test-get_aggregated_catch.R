@@ -20,6 +20,7 @@ local_test_db <- function(env = parent.frame()) {
   withr::defer(DBI::dbDisconnect(con, shutdown = TRUE), envir = env)
   DBI::dbExecute(con, "CREATE SCHEMA best")
 
+  # this is the format that is within the db
   agg <- tibble::tribble(
     ~A_BEST_ID , ~FLAG_CODE , ~FLEET_CODE , ~GEAR_CODE , ~YY  , ~MM , ~latd , ~lond  , ~in_wcpfc_area ,
              1 , "AU"       , "F1"        , "L"        , 2020 ,   1 , -10.5 ,  150.5 ,              1 ,

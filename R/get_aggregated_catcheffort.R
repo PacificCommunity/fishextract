@@ -29,8 +29,8 @@
 #' @param ... optional arguments that get passed to `db_query()` such as
 #'   the database server and connection
 #'
-#' @return A data frame with columns `FLAG_CODE`, `GEAR_CODE`, `SP_CODE`,
-#'   `YY`, `sum_catch_mt`, `latd`, `lond`, and `data_source`
+#' @return A data frame with columns `flag_code`, `gear_code`, `sp_code`,
+#'   `year`, `catch_mt`, `lat`, `lon360`, and `data_source`
 #'   and aditional columns for the effort metrics, which are determined by the gear selected.
 #'
 #' @examples

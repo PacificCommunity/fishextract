@@ -97,7 +97,7 @@ get_logbook_catch <- function(
     gear_grouping <- if (.gear == "O") "GEAR_CODE," else ""
 
     fleet_col <- if (.gear == "O") {
-      "NULL AS FLEET_CODE"
+      "NULL AS fleet_code"
     } else {
       "NULLIF(FLEET_CODE, '') AS fleet_code"
     }
@@ -127,7 +127,7 @@ get_logbook_catch <- function(
       s.log_set_id AS set_id,
       r.CODE_DESC AS activity_name,
       latd,
-       CAST(lond AS DECIMAL(9,6)) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360,
+      CAST(lond AS DECIMAL(9,6)) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360,
       s.eez_code
     FROM log.trips_{suffix} t
     INNER JOIN log.sets_{suffix} s ON s.log_trip_id = t.log_trip_id

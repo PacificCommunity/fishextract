@@ -1,16 +1,16 @@
 #' Plot a timeseries from a given data extract
 #'
-#' Sums a value column by year (`YY`) and, optionally, by a colouring and/or
+#' Sums a value column by year (`year`) and, optionally, by a colouring and/or
 #' faceting variable, then draws the result as a line-and-point plot. Colours
 #' and facet labels are looked up from the package's internal lookups where
 #' available.
 #'
 #' @param data A tibble extracted from one of the `fishextract::get_*`
-#'   functions. Must contain a `YY` column (year) and the column to be
+#'   functions. Must contain a `year` column (year) and the column to be
 #'   plotted.
 #' @param value_col <[`data-masking`][rlang::args_data_masking]> Column to sum
 #'   and plot on the y-axis, supplied unquoted. If `NULL` (default), it is
-#'   detected from `data`: `sum_catch_mt` if present, otherwise `n_vessels`.
+#'   detected from `data`: `catch_mt` if present, otherwise `n_vessels`.
 #'   An error is raised if neither is found.
 #' @param colour_by <[`data-masking`][rlang::args_data_masking]> Optional
 #'   column to group and colour the timeseries by, supplied unquoted. If
@@ -41,10 +41,10 @@ plot_timeseries <- function(
 ) {
   if (is.null(value_col)) {
     defaults <- switch(
-      intersect(c("sum_catch_mt", "n_vessels"), names(data))[1],
+      intersect(c("catch_mt", "n_vessels"), names(data))[1],
 
-      sum_catch_mt = list(
-        value_col = rlang::sym("sum_catch_mt"),
+      catch_mt = list(
+        value_col = rlang::sym("catch_mt"),
         y_lab = "Catch (mt)"
       ),
 
@@ -76,7 +76,7 @@ plot_timeseries <- function(
   }
 
   group_vars <- c(
-    "YY",
+    "year",
     if (!rlang::quo_is_null(colour_by)) rlang::as_name(colour_by),
     if (!rlang::quo_is_null(facet_by)) rlang::as_name(facet_by)
   )
@@ -101,7 +101,7 @@ plot_timeseries <- function(
     ggplot2::ggplot(
       plot_data,
       ggplot2::aes(
-        x = .data$YY,
+        x = .data$year,
         y = .data$y_variable,
         colour = !!colour_by,
         group = !!colour_by

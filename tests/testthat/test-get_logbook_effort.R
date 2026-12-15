@@ -5,7 +5,7 @@ run_effort <- function(...) {
     db_query = function(query, ...) {
       captured$sql <- query
       captured$dots <- list(...)
-      tibble::tibble(FLAG_CODE = "FJ", YY = 2020L)
+      tibble::tibble(flag_code = "FJ", year = 2020L)
     }
   )
 
@@ -48,7 +48,7 @@ test_that("each gear queries its own tables and activity column", {
 
     expect_match(sql, paste0("log.trips_", suffix), fixed = TRUE)
     expect_match(sql, paste0("log.sets_", suffix), fixed = TRUE)
-    expect_match(sql, paste0("'", g, "' AS GEAR_CODE"), fixed = TRUE)
+    expect_match(sql, paste0("'", g, "' AS gear_code"), fixed = TRUE)
     expect_match(sql, paste0("s.", tolower(g), "_activity_id"), fixed = TRUE)
     expect_false(grepl("UNION ALL", sql, fixed = TRUE))
   })
@@ -64,7 +64,7 @@ test_that("effort columns are selected for own gear and NULL-padded otherwise", 
   longline <- run_effort(gear = "L")$sql
   expect_false(grepl("NULL AS hooks_n", longline, fixed = TRUE))
   expect_match(longline, "NULL AS bait", fixed = TRUE)
-  expect_match(longline, "NULL AS school_id", fixed = TRUE)
+  expect_match(longline, "NULL AS school_code", fixed = TRUE)
 
   # The same effort columns appear in every branch so UNION ALL lines up
   troll <- run_effort(gear = "T")$sql
