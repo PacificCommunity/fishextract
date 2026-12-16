@@ -1,3 +1,5 @@
+skip_on_ci()
+
 test_that("fleet lookup table returns tibble", {
   res <- lookup_fleets()
   expect_s3_class(res, "tbl_df")

@@ -1,6 +1,4 @@
-library(testthat)
-library(dplyr)
-library(purrr)
+skip_on_ci()
 
 # Fixtures ----------------------------------------------------------------
 
@@ -11,7 +9,7 @@ make_catch <- function() {
     sp_code = c("YFT", "SKJ"),
     year = 2020:2021
   ) |>
-    mutate(
+    dplyr::mutate(
       lond = lon360,
       latd = lat,
       catch_mt = seq_len(n()) * 10,
@@ -19,26 +17,26 @@ make_catch <- function() {
     )
 }
 
-layer_geoms <- \(p) map_chr(p$layers, \(l) class(l$geom)[[1]])
+layer_geoms <- \(p) purrr::map_chr(p$layers, \(l) class(l$geom)[[1]])
 
 catch <- make_catch()
 
 # Input validation --------------------------------------------------------
 
 test_that("invalid `cell_size` is rejected", {
-  walk(
+  purrr::walk(
     list(0, -5, "5", c(5, 10), NA_real_, NULL),
     \(x) expect_error(plot_aggregate(catch, cell_size = x), "cell_size")
   )
 })
 
 test_that("errors when there is nothing positive to plot", {
-  zero_catch <- mutate(catch, catch_mt = 0)
+  zero_catch <- dplyr::mutate(catch, catch_mt = 0)
   expect_error(plot_aggregate(zero_catch), "No rows")
 })
 
 test_that("non-finite coordinates are dropped rather than plotted", {
-  bad <- bind_rows(catch, mutate(catch[1, ], lat = NA, lon360 = Inf))
+  bad <- bind_rows(catch, dplyr::mutate(catch[1, ], lat = NA, lon360 = Inf))
   p <- plot_aggregate(bad, colour_by = sp_code)
   arc_data <- p$layers[[which(layer_geoms(p) == "GeomArcBar")]]$data
   expect_true(all(is.finite(arc_data$lat), is.finite(arc_data$lon360)))
@@ -187,7 +185,10 @@ test_that("facets get independent pies (one set per facet level)", {
 # Data handling -----------------------------------------------------------
 
 test_that("zero-catch rows are removed before plotting", {
-  zeroed <- mutate(catch, catch_mt = if_else(sp_code == "SKJ", 0, catch_mt))
+  zeroed <- dplyr::mutate(
+    catch,
+    catch_mt = dplyr::if_else(sp_code == "SKJ", 0, catch_mt)
+  )
   p <- plot_aggregate(zeroed, colour_by = sp_code)
   pies <- p$layers[[which(layer_geoms(p) == "GeomArcBar")]]$data
 

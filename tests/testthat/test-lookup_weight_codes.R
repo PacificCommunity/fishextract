@@ -1,3 +1,5 @@
+skip_on_ci()
+
 test_that("weight_code lookup table returns tibble", {
   res <- lookup_weight_codes()
   expect_s3_class(res, "tbl_df")

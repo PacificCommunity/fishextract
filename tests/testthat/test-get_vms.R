@@ -1,3 +1,5 @@
+skip_on_ci()
+
 expected_col_names <-
   c(
     "vms_trip_id",

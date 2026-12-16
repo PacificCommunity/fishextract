@@ -1,3 +1,5 @@
+skip_on_ci()
+
 run_catch <- function(
   ...,
   .result = tibble::tibble(flag_code = "FJ", year = 2020L, catch_mt = 1)

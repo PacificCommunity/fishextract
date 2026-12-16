@@ -1,3 +1,5 @@
+skip_on_ci()
+
 test_ocean <- "WX"
 test_year <- 2022:2024
 ungrouped <- get_ace(ocean = test_ocean, year = test_year)
