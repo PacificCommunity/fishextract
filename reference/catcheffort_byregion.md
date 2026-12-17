@@ -25,7 +25,7 @@ catcheffort_byregion(
   A data frame of gridded catch and effort, such as the output of
   [`get_aggregated_catcheffort()`](https://pacificcommunity.github.io/fishextract/reference/get_aggregated_catcheffort.md).
   Must contain the columns `lon360`, `lat`, `sp_code`, `gear_code`,
-  `catch_mt`, `hooks_n`, `vessels_n`, `days` and `sets`.
+  `catch_mt`, `hooks_n`, `vessels_n`, `days_n` and `sets_n`.
 
 - assessment_region:
 
@@ -66,7 +66,7 @@ catcheffort_byregion(
 
 A tibble with one row per combination of `region_id`, `sp_code` and
 `gear_code`, containing the summed `catch_mt`, `hooks_n`, `vessels_n`,
-`days` and `sets`. Combinations with no data are filled with `0`.
+`days_n` and `sets_n`. Combinations with no data are filled with `0`.
 
 ## Details
 

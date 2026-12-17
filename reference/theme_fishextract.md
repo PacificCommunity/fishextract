@@ -26,6 +26,7 @@ A `ggplot2` theme object that can be added to a `ggplot` using `+`.
 
 ``` r
 library(ggplot2)
+
 ggplot(mtcars, aes(wt, mpg)) +
   geom_point() +
   theme_fishextract()

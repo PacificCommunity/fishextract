@@ -14,6 +14,7 @@ get_aggregated_effort(
   flag = NULL,
   fleet = NULL,
   gear = c("L", "S", "T", "P", "O"),
+  group_schools = TRUE,
   exclude_flag = NULL,
   exclude_gear = NULL,
   show_sql = FALSE,
@@ -47,6 +48,11 @@ get_aggregated_effort(
 
   Optional character vector of gear codes to include. Defaults to `NULL`
   (all gears).
+
+- group_schools:
+
+  Logical. Groups all schools-association types together. Defaults to
+  `TRUE`.
 
 - exclude_flag:
 

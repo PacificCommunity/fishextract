@@ -16,6 +16,7 @@ get_aggregated_catch(
   gear = NULL,
   species = NULL,
   group_species = FALSE,
+  group_schools = TRUE,
   group_fleets = TRUE,
   exclude_flag = NULL,
   exclude_gear = NULL,
@@ -34,8 +35,8 @@ get_aggregated_catch(
 
 - year:
 
-  Optional numeric vector of years (`YY`) to include. Defaults to `NULL`
-  (all years).
+  Optional numeric vector of years (`year`) to include. Defaults to
+  `NULL` (all years).
 
 - flag:
 
@@ -59,12 +60,17 @@ get_aggregated_catch(
 
 - group_species:
 
-  Logical. Groups all seleceted species into a single catch value.
+  Logical. Groups all selected species into a single catch value.
   Defaults to `FALSE`.
+
+- group_schools:
+
+  Logical. Groups all schools-association types together. Defaults to
+  `TRUE`.
 
 - group_fleets:
 
-  Logical. Groups all seleceted fleets into a single catch value.
+  Logical. Groups all selected fleets into a single catch value.
   Defaults to `TRUE`.
 
 - exclude_flag:
@@ -94,8 +100,9 @@ get_aggregated_catch(
 
 ## Value
 
-A data frame with columns `flag_code`, `gear_code`, `sp_code`, `year`,
-`catch_mt`, `lat`, `lon360`, and `data_source` (`"aggregated_catch"`).
+A data frame with columns `flag_code`, `gear_code`, `sp_code`,
+`school_name`(optional), `year`, `month`,`catch_mt`, `lat`, `lon360`,
+and `data_source` (`"aggregated_catch"`).
 
 ## Examples
 

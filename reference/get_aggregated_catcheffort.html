@@ -13,7 +13,7 @@ restrict to the WCPFC convention area."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">fishextract</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ restrict to the WCPFC convention area.</p>
 <span>  gear <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"L"</span>, <span class="st">"S"</span>, <span class="st">"T"</span>, <span class="st">"P"</span>, <span class="st">"O"</span><span class="op">)</span>,</span>
 <span>  species <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  group_species <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  group_schools <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exclude_flag <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  exclude_gear <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  exclude_species <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -124,6 +125,10 @@ Defaults to <code>NULL</code> (all species).</p></dd>
 <dt id="arg-group-species">group_species<a class="anchor" aria-label="anchor" href="#arg-group-species"></a></dt>
 <dd><p>Logical. Groups all seleceted species into a single catch value.
 Defaults to <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-group-schools">group_schools<a class="anchor" aria-label="anchor" href="#arg-group-schools"></a></dt>
+<dd><p>Logical. Groups all schools-association types together. Defaults to <code>TRUE</code>.</p></dd>
 
 
 <dt id="arg-exclude-flag">exclude_flag<a class="anchor" aria-label="anchor" href="#arg-exclude-flag"></a></dt>

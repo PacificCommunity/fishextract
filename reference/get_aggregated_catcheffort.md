@@ -16,6 +16,7 @@ get_aggregated_catcheffort(
   gear = c("L", "S", "T", "P", "O"),
   species = NULL,
   group_species = FALSE,
+  group_schools = TRUE,
   exclude_flag = NULL,
   exclude_gear = NULL,
   exclude_species = NULL,
@@ -60,6 +61,11 @@ get_aggregated_catcheffort(
 
   Logical. Groups all seleceted species into a single catch value.
   Defaults to `FALSE`.
+
+- group_schools:
+
+  Logical. Groups all schools-association types together. Defaults to
+  `TRUE`.
 
 - exclude_flag:
 

@@ -21,11 +21,3 @@ db_summary(...)
 
 A tibble with one row per column and the variables `table_schema`,
 `table_name`, `column_name` and `data_type`.
-
-## Examples
-
-``` r
-if (FALSE) {
-db_summary()
-}
-```

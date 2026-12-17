@@ -13,7 +13,7 @@ restrict to the WCPFC convention area."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">fishextract</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,6 +79,7 @@ restrict to the WCPFC convention area.</p>
 <span>  gear <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  species <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  group_species <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  group_schools <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  group_fleets <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  exclude_flag <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  exclude_gear <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -98,7 +99,7 @@ the WCPFC convention area.</p></dd>
 
 
 <dt id="arg-year">year<a class="anchor" aria-label="anchor" href="#arg-year"></a></dt>
-<dd><p>Optional numeric vector of years (<code>YY</code>) to include. Defaults
+<dd><p>Optional numeric vector of years (<code>year</code>) to include. Defaults
 to <code>NULL</code> (all years).</p></dd>
 
 
@@ -123,12 +124,16 @@ Defaults to <code>NULL</code> (all species).</p></dd>
 
 
 <dt id="arg-group-species">group_species<a class="anchor" aria-label="anchor" href="#arg-group-species"></a></dt>
-<dd><p>Logical. Groups all seleceted species into a single catch value.
+<dd><p>Logical. Groups all selected species into a single catch value.
 Defaults to <code>FALSE</code>.</p></dd>
 
 
+<dt id="arg-group-schools">group_schools<a class="anchor" aria-label="anchor" href="#arg-group-schools"></a></dt>
+<dd><p>Logical. Groups all schools-association types together. Defaults to <code>TRUE</code>.</p></dd>
+
+
 <dt id="arg-group-fleets">group_fleets<a class="anchor" aria-label="anchor" href="#arg-group-fleets"></a></dt>
-<dd><p>Logical. Groups all seleceted fleets into a single catch value.
+<dd><p>Logical. Groups all selected fleets into a single catch value.
 Defaults to <code>TRUE</code>.</p></dd>
 
 
@@ -158,8 +163,8 @@ the database server and connection</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A data frame with columns <code>flag_code</code>, <code>gear_code</code>, <code>sp_code</code>,
-<code>year</code>, <code>catch_mt</code>, <code>lat</code>, <code>lon360</code>, and <code>data_source</code>
+    <p>A data frame with columns <code>flag_code</code>, <code>gear_code</code>, <code>sp_code</code>, <code>school_name</code>(optional),
+<code>year</code>, <code>month</code>,<code>catch_mt</code>, <code>lat</code>, <code>lon360</code>, and <code>data_source</code>
 (<code>"aggregated_catch"</code>).</p>
     </div>
 

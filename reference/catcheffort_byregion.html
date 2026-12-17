@@ -11,7 +11,7 @@ combination are retained with zeros, so the output is a complete grid."></head><
 
     <a class="navbar-brand me-2" href="../index.html">fishextract</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,8 +85,8 @@ combination are retained with zeros, so the output is a complete grid.</p>
 <dl><dt id="arg-catcheffort">catcheffort<a class="anchor" aria-label="anchor" href="#arg-catcheffort"></a></dt>
 <dd><p>A data frame of gridded catch and effort, such as the
 output of <code><a href="get_aggregated_catcheffort.html">get_aggregated_catcheffort()</a></code>. Must contain the columns <code>lon360</code>,
-<code>lat</code>, <code>sp_code</code>, <code>gear_code</code>, <code>catch_mt</code>, <code>hooks_n</code>, <code>vessels_n</code>, <code>days</code>
-and <code>sets</code>.</p></dd>
+<code>lat</code>, <code>sp_code</code>, <code>gear_code</code>, <code>catch_mt</code>, <code>hooks_n</code>, <code>vessels_n</code>, <code>days_n</code>
+and <code>sets_n</code>.</p></dd>
 
 
 <dt id="arg-assessment-region">assessment_region<a class="anchor" aria-label="anchor" href="#arg-assessment-region"></a></dt>
@@ -123,7 +123,7 @@ overlaid with the assessment regions before aggregating. Defaults to
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with one row per combination of <code>region_id</code>, <code>sp_code</code> and
 <code>gear_code</code>, containing the summed <code>catch_mt</code>, <code>hooks_n</code>, <code>vessels_n</code>,
-<code>days</code> and <code>sets</code>. Combinations with no data are filled with <code>0</code>.</p>
+<code>days_n</code> and <code>sets_n</code>. Combinations with no data are filled with <code>0</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
