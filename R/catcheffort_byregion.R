@@ -23,8 +23,8 @@
 #'
 #' @param catcheffort A data frame of gridded catch and effort, such as the
 #'   output of [get_aggregated_catcheffort()]. Must contain the columns `lon360`,
-#'   `lat`, `sp_code`, `gear_code`, `catch_mt`, `hooks_n`, `vessels_n`, `days`
-#'   and `sets`.
+#'   `lat`, `sp_code`, `gear_code`, `catch_mt`, `hooks_n`, `vessels_n`, `days_n`
+#'   and `sets_n`.
 #' @param assessment_region An `sf` object of assessment region polygons with a
 #'   `region_id` column, such as the output of [as_region()] or
 #'   [get_md2_shp()].
@@ -43,7 +43,7 @@
 #'
 #' @return A tibble with one row per combination of `region_id`, `sp_code` and
 #'   `gear_code`, containing the summed `catch_mt`, `hooks_n`, `vessels_n`,
-#'   `days` and `sets`. Combinations with no data are filled with `0`.
+#'   `days_n` and `sets_n`. Combinations with no data are filled with `0`.
 #'
 #' @seealso [get_aggregated_catcheffort()], [as_region()], [get_md2_shp()]
 #'
@@ -122,40 +122,48 @@ catcheffort_byregion <- function(
     by = c("lon360", "lat")
   )
 
-  catch_out <- with_region |>
+  catch_out <-
+    with_region |>
     dplyr::summarise(
       catch_mt = sum(.data$catch_mt, na.rm = TRUE),
-      .by = c("region_id", "sp_code", "gear_code")
+      .by = c(
+        "region_id",
+        if ("sp_code" %in% colnames(catcheffort)) "sp_code",
+        if ("school_name" %in% colnames(catcheffort)) "school_name",
+        "gear_code"
+      )
     )
 
   # effort repeats across species rows, so keep one row per effort record
-  effort_out <- with_region |>
-    dplyr::distinct(
-      .data$region_id,
-      .data$flag_code,
-      .data$fleet_code,
-      .data$gear_code,
-      .data$year,
-      .data$month,
-      .data$lon360,
-      .data$lat,
-      .data$hooks_n,
-      .data$days,
-      .data$sets
+  effort_out <-
+    with_region |>
+    dplyr::select(
+      region_id,
+      flag_code,
+      fleet_code,
+      gear_code,
+      dplyr::any_of("school_name"),
+      year,
+      month,
+      lon360,
+      lat,
+      hooks_n,
+      days_n,
+      sets_n
     ) |>
+    dplyr::distinct() |>
     dplyr::summarise(
-      dplyr::across(c(.data$hooks_n, .data$days, .data$sets), \(x) {
-        sum(x, na.rm = TRUE)
-      }),
-      .by = c("region_id", "gear_code")
+      dplyr::across(c(hooks_n, days_n, sets_n), \(x) sum(x, na.rm = TRUE)),
+      .by = c(region_id, gear_code, dplyr::any_of("school_name"))
     )
 
   catch_out |>
-    dplyr::left_join(effort_out, by = c("region_id", "gear_code")) |>
-    tidyr::complete(
-      region_id = unique(assessment_region$region_id),
-      .data$sp_code,
-      .data$gear_code,
-      fill = list(catch_mt = 0, hooks_n = 0, days = 0, sets = 0)
+    dplyr::left_join(
+      effort_out,
+      by = c(
+        "region_id",
+        "gear_code",
+        if ("school_name" %in% colnames(catcheffort)) "school_name"
+      )
     )
 }

@@ -16,8 +16,8 @@ catcheffort_byregion(
 \arguments{
 \item{catcheffort}{A data frame of gridded catch and effort, such as the
 output of \code{\link[=get_aggregated_catcheffort]{get_aggregated_catcheffort()}}. Must contain the columns \code{lon360},
-\code{lat}, \code{sp_code}, \code{gear_code}, \code{catch_mt}, \code{hooks_n}, \code{vessels_n}, \code{days}
-and \code{sets}.}
+\code{lat}, \code{sp_code}, \code{gear_code}, \code{catch_mt}, \code{hooks_n}, \code{vessels_n}, \code{days_n}
+and \code{sets_n}.}
 
 \item{assessment_region}{An \code{sf} object of assessment region polygons with a
 \code{region_id} column, such as the output of \code{\link[=as_region]{as_region()}} or
@@ -42,7 +42,7 @@ overlaid with the assessment regions before aggregating. Defaults to
 \value{
 A tibble with one row per combination of \code{region_id}, \code{sp_code} and
 \code{gear_code}, containing the summed \code{catch_mt}, \code{hooks_n}, \code{vessels_n},
-\code{days} and \code{sets}. Combinations with no data are filled with \code{0}.
+\code{days_n} and \code{sets_n}. Combinations with no data are filled with \code{0}.
 }
 \description{
 Assigns gridded catch and effort data to assessment regions and sums them by
