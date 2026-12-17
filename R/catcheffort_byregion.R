@@ -138,23 +138,23 @@ catcheffort_byregion <- function(
   effort_out <-
     with_region |>
     dplyr::select(
-      region_id,
-      flag_code,
-      fleet_code,
-      gear_code,
+      .data$region_id,
+      .data$flag_code,
+      .data$fleet_code,
+      .data$gear_code,
       dplyr::any_of("school_name"),
-      year,
-      month,
-      lon360,
-      lat,
-      hooks_n,
-      days_n,
-      sets_n
+      .data$year,
+      .data$month,
+      .data$lon360,
+      .data$lat,
+      .data$hooks_n,
+      .data$days_n,
+      .data$sets_n
     ) |>
     dplyr::distinct() |>
     dplyr::summarise(
       dplyr::across(c(hooks_n, days_n, sets_n), \(x) sum(x, na.rm = TRUE)),
-      .by = c(region_id, gear_code, dplyr::any_of("school_name"))
+      .by = c(.data$region_id, .data$gear_code, dplyr::any_of("school_name"))
     )
 
   catch_out |>

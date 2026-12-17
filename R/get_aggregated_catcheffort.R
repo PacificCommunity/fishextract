@@ -25,6 +25,7 @@
 #'   exclude. Defaults to `NULL`.
 #' @param group_species Logical. Groups all seleceted species into a single catch value.
 #'   Defaults to `FALSE`.
+#' @param group_schools Logical. Groups all schools-association types together. Defaults to `TRUE`.
 #' @param show_sql Logical.  If `TRUE`, prints the SQL code used to extract the data.
 #' @param ... optional arguments that get passed to `db_query()` such as
 #'   the database server and connection
@@ -47,7 +48,6 @@ get_aggregated_catcheffort <- function(
   fleet = NULL,
   gear = c("L", "S", "T", "P", "O"),
   species = NULL,
-  school = NULL,
   group_species = FALSE,
   group_schools = TRUE,
   exclude_flag = NULL,

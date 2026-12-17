@@ -149,6 +149,6 @@ get_aggregated_catch <- function(
     dplyr::mutate(dplyr::across(dplyr::any_of("school_name"), \(x) {
       stringr::str_remove(x, "SCHOOL ASSOC : ")
     })) |>
-    dplyr::mutate(latlon_res = as.numeric(latlon_res))
+    dplyr::mutate(latlon_res = as.numeric(.data$latlon_res))
   return(out)
 }

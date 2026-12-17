@@ -4,8 +4,6 @@
 
 * Added ability to extract aggregated catch and effort data separated by school
 
-# fishextract 1.0.0
-
 ## Breaking changes
 
 * standardise column names that are outputted from the `get_*` and `lookup_*` functions
