@@ -1,5 +1,7 @@
 # Changelog
 
+## fishextract (development version)
+
 ## fishextract 1.1.0
 
 ### New features
