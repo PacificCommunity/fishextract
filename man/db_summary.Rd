@@ -17,8 +17,3 @@ A tibble with one row per column and the variables \code{table_schema},
 Queries \code{information_schema.columns} to list every schema, table, column
 and data type available in the database.
 }
-\examples{
-\dontshow{if (FALSE) withAutoprint(\{ # examplesIf}
-db_summary()
-\dontshow{\}) # examplesIf}
-}

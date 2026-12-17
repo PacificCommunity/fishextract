@@ -8,8 +8,6 @@
 #' @returns A tibble with one row per column and the variables `table_schema`,
 #'   `table_name`, `column_name` and `data_type`.
 #' @export
-#' @examplesIf FALSE
-#' db_summary()
 db_summary <- function(...) {
   db_query(
     query = "SELECT 

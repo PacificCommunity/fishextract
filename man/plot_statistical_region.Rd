@@ -53,6 +53,7 @@ map (typically from \code{plot_pacific()}). The region type is specified by
 and text annotations.
 }
 \examples{
+\dontrun{
 plot_statistical_region("wcpfc")
 
 plot_statistical_region("wcpo_epo")
@@ -69,5 +70,5 @@ plot_statistical_region("wcpfc_epo", colour1 = "darkorange", colour2 = "navy")
 # With shading
 plot_statistical_region("wcpfc", shading = TRUE)
 plot_statistical_region("nx_sx", colour1 = "darkgreen", shading = TRUE)
-
+}
 }

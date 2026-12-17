@@ -9,8 +9,9 @@
 #' @return A [tibble::tibble()] containing the query result.
 #'
 #' @examples
+#' \dontrun{
 #' db_query("SELECT TOP 10 * FROM ace.A_ACE")
-#'
+#'}
 #' @importFrom tibble tibble
 #' @importFrom DBI dbGetQuery
 #'

@@ -30,7 +30,7 @@ A ggplot object with region boundary polygons added.
 Add Stock assessment region boundaries to a Pacific map
 }
 \examples{
-
+\dontrun{
 plot_assessment_region(bounding_box = get_md2_shp(species ="YFT"))
 
 # custom region
@@ -46,5 +46,5 @@ areas <- tibble::tribble(
 )
 
 plot_assessment_region(bounding_box = as_region(areas))
-
+}
 }

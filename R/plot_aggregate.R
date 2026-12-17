@@ -31,11 +31,11 @@
 #' @return A `ggplot` object.
 #'
 #' @examples
-#'
+#'\dontrun{
 #' agg_catch <- get_aggregated_catch(year = 2020:2023, species = c("YFT", "SKJ"))
 #' plot_aggregate(agg_catch)
 #' plot_aggregate(agg_catch, colour_by = sp_code, facet_by = year)
-#'
+#'}
 #'
 #' @export
 plot_aggregate <- function(
