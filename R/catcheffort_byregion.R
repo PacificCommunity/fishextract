@@ -153,7 +153,9 @@ catcheffort_byregion <- function(
     ) |>
     dplyr::distinct() |>
     dplyr::summarise(
-      dplyr::across(c(hooks_n, days_n, sets_n), \(x) sum(x, na.rm = TRUE)),
+      dplyr::across(c(.data$hooks_n, .data$days_n, .data$sets_n), \(x) {
+        sum(x, na.rm = TRUE)
+      }),
       .by = c(.data$region_id, .data$gear_code, dplyr::any_of("school_name"))
     )
 

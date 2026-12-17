@@ -11,7 +11,6 @@ get_aggregated_catcheffort(
   fleet = NULL,
   gear = c("L", "S", "T", "P", "O"),
   species = NULL,
-  school = NULL,
   group_species = FALSE,
   group_schools = TRUE,
   exclude_flag = NULL,
@@ -42,6 +41,8 @@ Defaults to \code{NULL} (all species).}
 
 \item{group_species}{Logical. Groups all seleceted species into a single catch value.
 Defaults to \code{FALSE}.}
+
+\item{group_schools}{Logical. Groups all schools-association types together. Defaults to \code{TRUE}.}
 
 \item{exclude_flag}{Optional character vector of flag codes to exclude.
 Defaults to \code{NULL}.}
