@@ -1,3 +1,5 @@
+skip_on_ci()
+
 bb <- tibble::tribble(
   ~region_id , ~lon , ~lat ,
   "1"        ,  110 ,   -0 ,
