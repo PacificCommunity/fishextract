@@ -12,7 +12,7 @@ make_catch <- function() {
     dplyr::mutate(
       lond = lon360,
       latd = lat,
-      catch_mt = seq_len(n()) * 10,
+      catch_mt = seq_len(dplyr::n()) * 10,
       hooks_n = catch_mt * 100
     )
 }
@@ -36,7 +36,10 @@ test_that("errors when there is nothing positive to plot", {
 })
 
 test_that("non-finite coordinates are dropped rather than plotted", {
-  bad <- bind_rows(catch, dplyr::mutate(catch[1, ], lat = NA, lon360 = Inf))
+  bad <- dplyr::bind_rows(
+    catch,
+    dplyr::mutate(catch[1, ], lat = NA, lon360 = Inf)
+  )
   p <- plot_aggregate(bad, colour_by = sp_code)
   arc_data <- p$layers[[which(layer_geoms(p) == "GeomArcBar")]]$data
   expect_true(all(is.finite(arc_data$lat), is.finite(arc_data$lon360)))
@@ -96,8 +99,8 @@ test_that("pie wedges sum to a full circle at every location", {
 
   full_circle <-
     pies |>
-    summarise(span = sum(end - start), .by = c(lat, lon360)) |>
-    pull(span)
+    dplyr::summarise(span = sum(end - start), .by = c(lat, lon360)) |>
+    dplyr::pull(span)
 
   expect_equal(full_circle, rep(2 * pi, length(full_circle)))
 })
@@ -108,10 +111,14 @@ test_that("wedge proportions match the aggregated catch", {
 
   expected <-
     catch |>
-    summarise(yval = sum(catch_mt), .by = c(lat, lon360, sp_code)) |>
-    mutate(prop = yval / sum(yval), .by = c(lat, lon360))
+    dplyr::summarise(yval = sum(catch_mt), .by = c(lat, lon360, sp_code)) |>
+    dplyr::mutate(prop = yval / sum(yval), .by = c(lat, lon360))
 
-  joined <- inner_join(pies, expected, by = c("lat", "lon360", "sp_code"))
+  joined <- dplyr::inner_join(
+    pies,
+    expected,
+    by = c("lat", "lon360", "sp_code")
+  )
   expect_equal(joined$prop.x, joined$prop.y)
   expect_equal(nrow(joined), nrow(expected))
 })
@@ -120,7 +127,7 @@ test_that("pie radius scales with total catch", {
   p <- plot_aggregate(catch, colour_by = sp_code)
   pies <- p$layers[[which(layer_geoms(p) == "GeomArcBar")]]$data
 
-  one_per_loc <- distinct(pies, lat, lon360, r, total_yval)
+  one_per_loc <- dplyr::distinct(pies, lat, lon360, r, total_yval)
   expect_equal(one_per_loc$r, sqrt(one_per_loc$total_yval) / 150)
 })
 
@@ -176,9 +183,9 @@ test_that("facets get independent pies (one set per facet level)", {
   expect_setequal(pies$year, unique(catch$year))
   expect_equal(
     pies |>
-      summarise(span = sum(end - start), .by = c(lat, lon360, year)) |>
-      pull(span),
-    rep(2 * pi, n_distinct(pies$lat, pies$lon360, pies$year))
+      dplyr::summarise(span = sum(end - start), .by = c(lat, lon360, year)) |>
+      dplyr::pull(span),
+    rep(2 * pi, dplyr::n_distinct(pies$lat, pies$lon360, pies$year))
   )
 })
 
