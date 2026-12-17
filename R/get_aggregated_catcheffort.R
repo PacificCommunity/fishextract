@@ -63,57 +63,123 @@ get_aggregated_catcheffort <- function(
   # fix at the all table for now
   # can modify function later to extract the higher resoulation for S gear (if required)
   gear_table <- "A"
-  effort_columns_grouping <- "VESS_N, days, sets, hhooks"
-  effort_columns_grouping_col <- "VESS_N AS vessels_n, days, sets, hhooks AS hooks_n"
 
-  numeric_if_notnull <- function(x) if (is.null(x)) NULL else as.numeric(x)
+  select_columns <-
+    c(
+      "FLAG_CODE AS flag_code",
+      "NULLIF(FLEET_CODE, '') AS fleet_code",
+      "GEAR_CODE AS gear_code",
+      "YY AS year",
+      "MM AS month",
+      if (!group_schools) "r.CODE_DESC AS school_name",
+      "CAST(latd AS DECIMAL) AS lat",
+      "CAST(lond AS DECIMAL) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360",
+      "astrat_code AS latlon_res",
+      if (!group_species) "SP_CODE AS sp_code"
+    )
+
+  summarised_columns <- c(
+    "SUM(SP_MT) AS catch_mt",
+    "SUM(a.VESS_N) AS vessels_n",
+    "SUM(s.days_sch) AS days_n",
+    "SUM(s.sets_sch) AS sets_n",
+    "SUM(a.hhooks) AS hooks_n"
+  )
+
+  joined_tables <- glue::glue(
+    "
+  best.{gear_table}_BEST_AGG_CATCH c
+	  FULL JOIN best.{gear_table}_BEST_AGG a 
+      ON a.{gear_table}_BEST_ID = c.{gear_table}_BEST_ID
+    FULL JOIN best.{gear_table}_BEST_AGG_SCHEFF s 
+      ON s.{gear_table}_BEST_ID = a.{gear_table}_BEST_ID
+    FULL JOIN ref.sch_act_codes r 
+      ON s.Schass_code = r.CODE_ID AND r.FIELD_ID = 'SCH_ID'
+      "
+  )
+
+  filters <- list(
+    in_wcpfc_area = numeric_if_notnull(in_wcpfc),
+    YY = year,
+    FLAG_CODE = flag,
+    FLEET_CODE = fleet,
+    GEAR_CODE = gear
+  )
+
+  exclusions <- list(
+    FLAG_CODE = exclude_flag,
+    GEAR_CODE = exclude_gear
+  )
+
+  .sql_and <- function(include = list(), exclude = list()) {
+    clauses <- c(
+      purrr::imap_chr(include, \(x, col) .sql_filter(col, x)),
+      purrr::imap_chr(exclude, \(x, col) .sql_filter(col, x, exclude = TRUE))
+    )
+    paste0("AND ", clauses[nzchar(clauses)], recycle0 = TRUE, collapse = "\n")
+  }
 
   sql_query <-
     glue::glue(
       "
-  SELECT 
-    FLAG_CODE AS flag_code, 
-    NULLIF(FLEET_CODE, '') AS fleet_code,  
-    SP_CODE AS sp_code,
-    GEAR_CODE AS gear_code, 
-    YY AS year,
-    MM AS month, 
-    CAST(a.latd AS DECIMAL) AS latd, 
-     CAST(a.lond AS DECIMAL) + CASE WHEN a.lond < 0 THEN 360 ELSE 0 END AS lon360
-    SUM(SP_MT) AS catch_mt, 
-    {effort_columns_grouping_col} 
-  FROM best.{gear_table}_BEST_AGG_CATCH c
-	  FULL JOIN best.{gear_table}_BEST_AGG a ON a.{gear_table}_BEST_ID = c.{gear_table}_BEST_ID
-  WHERE 1 = 1
-    AND {.sql_filter('in_wcpfc_area', numeric_if_notnull(in_wcpfc))}
-    AND {.sql_filter('YY', year)}
-    AND {.sql_filter('FLAG_CODE', flag)}
-    AND {.sql_filter('FLEET_CODE', fleet)}
-    AND {.sql_filter('GEAR_CODE', gear)}
-    AND {.sql_filter('SP_CODE', species)}
-    AND {.sql_filter('FLAG_CODE', exclude_flag, exclude = TRUE)}
-    AND {.sql_filter('GEAR_CODE', exclude_gear, exclude = TRUE)}
-    AND {.sql_filter('SP_CODE', exclude_species, exclude = TRUE)}
-  GROUP BY 
-    FLAG_CODE, 
-    NULLIF(FLEET_CODE, ''), 
-    SP_CODE,
-    GEAR_CODE,
-    YY,
-    MM,
-    CAST(latd AS DECIMAL), 
-    CAST(lond AS DECIMAL),
-    {effort_columns_grouping} 
+      SELECT {.vec_to_sql(c(select_columns, summarised_columns))}
+      FROM {joined_tables}
+      WHERE 1 = 1
+         {.sql_and(filters, exclusions)}
+      GROUP BY {select_columns |> .remove_rename() |> .vec_to_sql()}
   "
     )
+
+  # effort_columns_grouping <- "VESS_N, days, sets, hhooks"
+  # effort_columns_grouping_col <- "VESS_N AS vessels_n, days, sets, hhooks AS hooks_n"
+
+  # sql_query <-
+  #   glue::glue(
+  #     "
+  # SELECT
+  #   FLAG_CODE AS flag_code,
+  #   NULLIF(FLEET_CODE, '') AS fleet_code,
+  #   SP_CODE AS sp_code,
+  #   GEAR_CODE AS gear_code,
+  #   YY AS year,
+  #   MM AS month,
+  #   CAST(a.latd AS DECIMAL) AS latd,
+  #    CAST(a.lond AS DECIMAL) + CASE WHEN a.lond < 0 THEN 360 ELSE 0 END AS lon360
+  #   SUM(SP_MT) AS catch_mt,
+  #   {effort_columns_grouping_col}
+  # FROM best.{gear_table}_BEST_AGG_CATCH c
+  #   FULL JOIN best.{gear_table}_BEST_AGG a ON a.{gear_table}_BEST_ID = c.{gear_table}_BEST_ID
+  # WHERE 1 = 1
+  #   AND {.sql_filter('in_wcpfc_area', numeric_if_notnull(in_wcpfc))}
+  #   AND {.sql_filter('YY', year)}
+  #   AND {.sql_filter('FLAG_CODE', flag)}
+  #   AND {.sql_filter('FLEET_CODE', fleet)}
+  #   AND {.sql_filter('GEAR_CODE', gear)}
+  #   AND {.sql_filter('SP_CODE', species)}
+  #   AND {.sql_filter('FLAG_CODE', exclude_flag, exclude = TRUE)}
+  #   AND {.sql_filter('GEAR_CODE', exclude_gear, exclude = TRUE)}
+  #   AND {.sql_filter('SP_CODE', exclude_species, exclude = TRUE)}
+  # GROUP BY
+  #   FLAG_CODE,
+  #   NULLIF(FLEET_CODE, ''),
+  #   SP_CODE,
+  #   GEAR_CODE,
+  #   YY,
+  #   MM,
+  #   CAST(latd AS DECIMAL),
+  #   CAST(lond AS DECIMAL),
+  #   {effort_columns_grouping}
+  # "
+  #   )
 
   if (show_sql) {
     .clean_sql(sql_query)
   }
-
-  message(
-    "Important note: Effort refers to the activity (or set) level, whereas each row corresponds to a species catch. It is therefore important to not simply sum up the effort columns. "
-  )
+  if (!group_species) {
+    message(
+      "Important note: Effort refers to the activity (or set) level, whereas each row corresponds to a species catch. It is therefore important to not simply sum up the effort columns as this would result in replicated effort (e.g. 100 hooks for 10mt BET and same 100 hooks to catch 5mt SKJ, the total effort is 100 hooks, not 200 hooks.) "
+    )
+  }
 
   out <- db_query(sql_query, ...)
 
