@@ -72,7 +72,6 @@ get_aggregated_catch <- function(
   # can modify function later to extract the higher resoulation for S gear (if required)
   gear_table <- "A"
 
-  numeric_if_notnull <- function(x) if (is.null(x)) NULL else as.numeric(x)
   sp_grouping <- dplyr::if_else(group_species, "", "SP_CODE,")
   sp_grouping_col <- dplyr::if_else(group_species, "", "SP_CODE AS sp_code,")
 
@@ -111,7 +110,8 @@ get_aggregated_catch <- function(
     MM AS month, 
     SUM(SP_MT) AS catch_mt, 
     CAST(latd AS DECIMAL) AS lat, 
-    CAST(lond AS DECIMAL) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360
+    CAST(lond AS DECIMAL) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360, 
+    astrat_code AS latlon_res
   FROM best.{gear_table}_BEST_AGG_CATCH c
 	  FULL JOIN best.{gear_table}_BEST_AGG a ON a.{gear_table}_BEST_ID = c.{gear_table}_BEST_ID
     LEFT JOIN best.{gear_table}_BEST_AGG_SCHEFF s ON s.{gear_table}_SET_ID = c.{gear_table}_SET_ID
@@ -135,7 +135,8 @@ get_aggregated_catch <- function(
     YY, 
     MM, 
     latd, 
-    lond
+    lond,
+    astrat_code
   "
     )
 
@@ -147,6 +148,7 @@ get_aggregated_catch <- function(
     db_query(sql_query, ...) |>
     dplyr::mutate(dplyr::across(dplyr::any_of("school_name"), \(x) {
       stringr::str_remove(x, "SCHOOL ASSOC : ")
-    }))
+    })) |>
+    dplyr::mutate(latlon_res = as.numeric(latlon_res))
   return(out)
 }

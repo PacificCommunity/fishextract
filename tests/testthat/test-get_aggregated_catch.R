@@ -26,7 +26,8 @@ expected_colnames <-
     "month",
     "catch_mt",
     "lat",
-    "lon360"
+    "lon360",
+    "latlon_res"
   )
 
 
