@@ -103,12 +103,14 @@ get_aggregated_catcheffort <- function(
     YY = year,
     FLAG_CODE = flag,
     FLEET_CODE = fleet,
-    GEAR_CODE = gear
+    GEAR_CODE = gear,
+    SP_CODE = species
   )
 
   exclusions <- list(
     FLAG_CODE = exclude_flag,
-    GEAR_CODE = exclude_gear
+    GEAR_CODE = exclude_gear,
+    SP_CODE = exclude_species
   )
 
   .sql_and <- function(include = list(), exclude = list()) {
@@ -176,12 +178,22 @@ get_aggregated_catcheffort <- function(
     .clean_sql(sql_query)
   }
   if (!group_species) {
-    message(
-      "Important note: Effort refers to the activity (or set) level, whereas each row corresponds to a species catch. It is therefore important to not simply sum up the effort columns as this would result in replicated effort (e.g. 100 hooks for 10mt BET and same 100 hooks to catch 5mt SKJ, the total effort is 100 hooks, not 200 hooks.) "
+    .message_once(
+      "Important note: Effort refers to the activity (or set) level, 
+      whereas each row corresponds to a species catch. It is therefore 
+      important to not simply sum up the effort columns as this would
+       result in replicated effort (e.g. 100 hooks for 10mt BET and 
+       same 100 hooks to catch 5mt SKJ, the total effort is 100 hooks, 
+       not 200 hooks.)",
+      id = "effort_replicate"
     )
   }
 
-  out <- db_query(sql_query, ...)
+  out <-
+    db_query(sql_query, ...) |>
+    dplyr::mutate(dplyr::across(dplyr::any_of("school_name"), \(x) {
+      stringr::str_remove(x, "SCHOOL ASSOC : ")
+    }))
 
   return(out)
 }
