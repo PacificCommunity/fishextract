@@ -12,6 +12,7 @@ get_aggregated_catch(
   gear = NULL,
   species = NULL,
   group_species = FALSE,
+  group_schools = TRUE,
   group_fleets = TRUE,
   exclude_flag = NULL,
   exclude_gear = NULL,
@@ -24,7 +25,7 @@ get_aggregated_catch(
 \item{in_wcpfc}{Logical; if \code{TRUE} (the default), restrict results to
 the WCPFC convention area.}
 
-\item{year}{Optional numeric vector of years (\code{YY}) to include. Defaults
+\item{year}{Optional numeric vector of years (\code{year}) to include. Defaults
 to \code{NULL} (all years).}
 
 \item{flag}{Optional character vector of flag codes to include. Defaults
@@ -39,10 +40,12 @@ to \code{NULL} (all gears).}
 \item{species}{Optional character vector of species codes to include.
 Defaults to \code{NULL} (all species).}
 
-\item{group_species}{Logical. Groups all seleceted species into a single catch value.
+\item{group_species}{Logical. Groups all selected species into a single catch value.
 Defaults to \code{FALSE}.}
 
-\item{group_fleets}{Logical. Groups all seleceted fleets into a single catch value.
+\item{group_schools}{Logical. Groups all schools-association types together. Defaults to \code{TRUE}.}
+
+\item{group_fleets}{Logical. Groups all selected fleets into a single catch value.
 Defaults to \code{TRUE}.}
 
 \item{exclude_flag}{Optional character vector of flag codes to exclude.
@@ -60,8 +63,8 @@ exclude. Defaults to \code{NULL}.}
 the database server and connection}
 }
 \value{
-A data frame with columns \code{flag_code}, \code{gear_code}, \code{sp_code},
-\code{year}, \code{catch_mt}, \code{lat}, \code{lon360}, and \code{data_source}
+A data frame with columns \code{flag_code}, \code{gear_code}, \code{sp_code}, \code{school_name}(optional),
+\code{year}, \code{month},\code{catch_mt}, \code{lat}, \code{lon360}, and \code{data_source}
 (\code{"aggregated_catch"}).
 }
 \description{

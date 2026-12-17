@@ -1,3 +1,5 @@
+skip_on_ci()
+
 test_ocean <- "WX"
 test_year <- 2000:2024
 test_df <- get_ace(ocean = test_ocean, year = test_year)

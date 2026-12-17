@@ -10,6 +10,7 @@ get_aggregated_effort(
   flag = NULL,
   fleet = NULL,
   gear = c("L", "S", "T", "P", "O"),
+  group_schools = TRUE,
   exclude_flag = NULL,
   exclude_gear = NULL,
   show_sql = FALSE,
@@ -31,6 +32,8 @@ to \code{NULL} (all fleets).}
 
 \item{gear}{Optional character vector of gear codes to include. Defaults
 to \code{NULL} (all gears).}
+
+\item{group_schools}{Logical. Groups all schools-association types together. Defaults to \code{TRUE}.}
 
 \item{exclude_flag}{Optional character vector of flag codes to exclude.
 Defaults to \code{NULL}.}

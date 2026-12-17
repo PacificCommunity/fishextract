@@ -65,11 +65,20 @@
 # given a vector of columns with renames (i.e., with ... AS ...) then remove the second part
 # so only used in the grouping variable part
 .remove_rename <- function(x) {
-  stringr::str_remove(x, "AS\\s(.*)$") |>
-    stringr::str_trim()
+  stringr::str_remove(
+    x,
+    stringr::regex("\\s+AS\\s+[^\\s,()]+\\s*$", ignore_case = TRUE)
+  )
 }
+
 
 .remove_oldname <- function(x) {
   stringr::str_remove(x, "^(.*)\\sAS\\s") |>
     stringr::str_trim()
 }
+
+.vec_to_sql <- function(x) {
+  paste(x, collapse = ",\n")
+}
+
+numeric_if_notnull <- function(x) if (is.null(x)) NULL else as.numeric(x)

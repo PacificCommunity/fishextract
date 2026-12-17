@@ -33,6 +33,7 @@
 #' added.
 #'
 #' @examples
+#' \dontrun{
 #' plot_statistical_region("wcpfc")
 #'
 #' plot_statistical_region("wcpo_epo")
@@ -49,7 +50,7 @@
 #' # With shading
 #' plot_statistical_region("wcpfc", shading = TRUE)
 #' plot_statistical_region("nx_sx", colour1 = "darkgreen", shading = TRUE)
-#'
+#'}
 #' @export
 plot_statistical_region <- function(
   type,

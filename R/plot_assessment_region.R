@@ -9,7 +9,7 @@
 #' @return A ggplot object with region boundary polygons added.
 #'
 #' @examples
-#'
+#'\dontrun{
 #' plot_assessment_region(bounding_box = get_md2_shp(species ="YFT"))
 #'
 #' # custom region
@@ -25,7 +25,7 @@
 #' )
 #'
 #' plot_assessment_region(bounding_box = as_region(areas))
-#'
+#'}
 #' @export
 plot_assessment_region <- function(
   bounding_box,

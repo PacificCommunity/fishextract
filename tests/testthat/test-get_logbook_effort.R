@@ -1,3 +1,5 @@
+skip_on_ci()
+
 run_effort <- function(...) {
   captured <- new.env()
 

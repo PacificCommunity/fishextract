@@ -1,4 +1,8 @@
-# fishextract 1.0.0
+# fishextract 1.1.0
+
+## New features
+
+* Added ability to extract aggregated catch and effort data separated by school
 
 ## Breaking changes
 

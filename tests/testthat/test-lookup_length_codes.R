@@ -1,3 +1,5 @@
+skip_on_ci()
+
 test_that("length_code lookup table returns tibble", {
   res <- lookup_length_codes()
   expect_s3_class(res, "tbl_df")

@@ -1,3 +1,5 @@
+skip_on_ci()
+
 test_that("species lookup table returns tibble", {
   res <- lookup_species()
   expect_s3_class(res, "tbl_df")

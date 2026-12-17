@@ -7,7 +7,7 @@
 #'
 #' @param in_wcpfc Logical; if `TRUE` (the default), restrict results to
 #'   the WCPFC convention area.
-#' @param year Optional numeric vector of years (`YY`) to include. Defaults
+#' @param year Optional numeric vector of years (`year`) to include. Defaults
 #'   to `NULL` (all years).
 #' @param flag Optional character vector of flag codes to include. Defaults
 #'   to `NULL` (all flags).
@@ -17,9 +17,10 @@
 #'   to `NULL` (all gears).
 #' @param species Optional character vector of species codes to include.
 #'   Defaults to `NULL` (all species).
-#' @param group_species Logical. Groups all seleceted species into a single catch value.
+#' @param group_species Logical. Groups all selected species into a single catch value.
 #'   Defaults to `FALSE`.
-#' @param group_fleets Logical. Groups all seleceted fleets into a single catch value.
+#' @param group_schools Logical. Groups all schools-association types together. Defaults to `TRUE`.
+#' @param group_fleets Logical. Groups all selected fleets into a single catch value.
 #'   Defaults to `TRUE`.
 #' @param exclude_flag Optional character vector of flag codes to exclude.
 #'   Defaults to `NULL`.
@@ -31,8 +32,8 @@
 #' @param ... optional arguments that get passed to `db_query()` such as
 #'   the database server and connection
 #'
-#' @return A data frame with columns `flag_code`, `gear_code`, `sp_code`,
-#'   `year`, `catch_mt`, `lat`, `lon360`, and `data_source`
+#' @return A data frame with columns `flag_code`, `gear_code`, `sp_code`, `school_name`(optional),
+#'   `year`, `month`,`catch_mt`, `lat`, `lon360`, and `data_source`
 #'   (`"aggregated_catch"`).
 #'
 #' @examples
@@ -50,6 +51,7 @@ get_aggregated_catch <- function(
   gear = NULL,
   species = NULL,
   group_species = FALSE,
+  group_schools = TRUE,
   group_fleets = TRUE,
   exclude_flag = NULL,
   exclude_gear = NULL,
@@ -60,7 +62,7 @@ get_aggregated_catch <- function(
 ) {
   # verify the inputted gear list
   if (!is.null(gear)) {
-    bad_gears <- setdiff(gear, lookup_gears()$GEAR_CODE)
+    bad_gears <- setdiff(gear, lookup_gears()$gear_code)
     if (length(bad_gears) > 0) {
       stop("Unknown gear code(s): ", toString(bad_gears), call. = FALSE)
     }
@@ -70,9 +72,23 @@ get_aggregated_catch <- function(
   # can modify function later to extract the higher resoulation for S gear (if required)
   gear_table <- "A"
 
-  numeric_if_notnull <- function(x) if (is.null(x)) NULL else as.numeric(x)
   sp_grouping <- dplyr::if_else(group_species, "", "SP_CODE,")
   sp_grouping_col <- dplyr::if_else(group_species, "", "SP_CODE AS sp_code,")
+
+  school_grouping <- dplyr::if_else(
+    group_schools,
+    "",
+    "
+    --Schass_code,
+    r.CODE_DESC,"
+  )
+  school_grouping_col <- dplyr::if_else(
+    group_schools,
+    "",
+    "
+    --Schass_code AS school_id,
+    r.CODE_DESC AS school_name,"
+  )
 
   fleet_grouping <- dplyr::if_else(group_fleets, "", "NULLIF(FLEET_CODE, ''),")
   fleet_grouping_col <- dplyr::if_else(
@@ -89,13 +105,17 @@ get_aggregated_catch <- function(
     {fleet_grouping_col}
     GEAR_CODE AS gear_code, 
     {sp_grouping_col}
+    {school_grouping_col}
     YY AS year, 
     MM AS month, 
     SUM(SP_MT) AS catch_mt, 
     CAST(latd AS DECIMAL) AS lat, 
-    CAST(lond AS DECIMAL) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360
+    CAST(lond AS DECIMAL) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360, 
+    astrat_code AS latlon_res
   FROM best.{gear_table}_BEST_AGG_CATCH c
 	  FULL JOIN best.{gear_table}_BEST_AGG a ON a.{gear_table}_BEST_ID = c.{gear_table}_BEST_ID
+    LEFT JOIN best.{gear_table}_BEST_AGG_SCHEFF s ON s.{gear_table}_SET_ID = c.{gear_table}_SET_ID
+    LEFT JOIN ref.sch_act_codes r ON s.Schass_code = r.CODE_ID AND r.FIELD_ID = 'SCH_ID'
   WHERE 1 = 1
     AND {.sql_filter('in_wcpfc_area',  numeric_if_notnull(in_wcpfc))}
     AND {.sql_filter('YY', year)}
@@ -111,10 +131,12 @@ get_aggregated_catch <- function(
     {fleet_grouping} 
     GEAR_CODE,
     {sp_grouping}
+    {school_grouping}
     YY, 
     MM, 
     latd, 
-    lond
+    lond,
+    astrat_code
   "
     )
 
@@ -122,6 +144,11 @@ get_aggregated_catch <- function(
     .clean_sql(sql_query)
   }
 
-  out <- db_query(sql_query, ...)
+  out <-
+    db_query(sql_query, ...) |>
+    dplyr::mutate(dplyr::across(dplyr::any_of("school_name"), \(x) {
+      stringr::str_remove(x, "SCHOOL ASSOC : ")
+    })) |>
+    dplyr::mutate(latlon_res = as.numeric(.data$latlon_res))
   return(out)
 }

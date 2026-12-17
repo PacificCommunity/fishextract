@@ -19,6 +19,7 @@ Executes a SQL query against a given database connection (default = FISH_MASTER)
 returns the result as a tibble.
 }
 \examples{
+\dontrun{
 db_query("SELECT TOP 10 * FROM ace.A_ACE")
-
+}
 }

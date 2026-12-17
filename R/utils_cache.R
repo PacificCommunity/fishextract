@@ -23,3 +23,14 @@ pkg_cached <- function(key, compute, refresh = FALSE) {
   }
   .pkg_cache[[key]]
 }
+
+# These functions allow for messages to be sent to the user only one per session.
+.pkg_env <- new.env(parent = emptyenv())
+
+.message_once <- function(..., id) {
+  if (!isTRUE(.pkg_env[[id]])) {
+    message(...)
+    .pkg_env[[id]] <- TRUE
+  }
+  invisible()
+}
