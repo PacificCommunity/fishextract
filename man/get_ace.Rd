@@ -22,13 +22,13 @@ get_ace(
   group_fleets = TRUE,
   group_gears = FALSE,
   group_species = FALSE,
-  ungroup_eez = FALSE,
+  group_eez = TRUE,
   show_sql = FALSE
 )
 }
 \arguments{
 \item{ocean}{Character vector of ocean codes to filter on (e.g. \code{"WX"}),
-or \code{NULL} to include all oceans. Ignored when \code{ungroup_eez = TRUE}.
+or \code{NULL} to include all oceans. Ignored when \code{group_eez = FALSE}.
 Default = \code{"WX"}.}
 
 \item{year}{Numeric or character vector of years (e.g. \code{2024:2025}), or
@@ -38,22 +38,22 @@ Default = \code{"WX"}.}
 \code{NULL} (default) to include all.}
 
 \item{eez}{Character vector of EEZ codes to filter on. Only used when
-\code{ungroup_eez = TRUE}.}
+\code{group_eez = FALSE}.}
 
 \item{in_archipelagic}{Logical. If \code{TRUE}, keep archipelagic waters only;
 if \code{FALSE}, exclude them. \code{NULL} (default) applies no filter. Uses the
 ACE-by-EEZ tables, which involve raising assumptions.}
 
 \item{exclude_flag, exclude_fleet, exclude_gear, exclude_species, exclude_eez}{Character vectors of codes to exclude. \code{exclude_eez} is only used when
-\code{ungroup_eez = TRUE}. Default = \code{NULL}.}
+\code{group_eez = FALSE}. Default = \code{NULL}.}
 
 \item{group_flags, group_fleets, group_gears, group_species}{Logical. If
 \code{TRUE}, catch is combined across all values of that field and the column
 is omitted from the output. Defaults: \code{group_fleets = TRUE}, others
 \code{FALSE}.}
 
-\item{ungroup_eez}{Logical. If \code{TRUE}, catch is returned by the EEZ in which
-it occurred (\code{eez_code}) rather than by ocean. Default = \code{FALSE}.}
+\item{group_eez}{Logical. If \code{FALSE}, catch is returned by the EEZ in which
+it occurred (\code{eez_code}) rather than by ocean. Default = \code{TRUE}.}
 
 \item{show_sql}{Logical. If \code{TRUE}, prints the SQL used to extract the data.}
 }
@@ -87,7 +87,7 @@ get_ace(
 get_ace(ocean = NULL)
 
 # Catch by EEZ, combined across gears
-get_ace(ungroup_eez = TRUE, group_gears = TRUE, year = 2024)
+get_ace(group_eez = FALSE, group_gears = TRUE, year = 2024)
 }
 
 }
