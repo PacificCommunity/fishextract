@@ -1,4 +1,4 @@
-# fishextract (development version)
+# fishextract 1.2.0
 
 ## New features
 
