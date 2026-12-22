@@ -6,6 +6,10 @@
 
 - changed the `ungroup_eez` arugment to `group_eez` to keep consistent
   with the other grouping argument naming conventions
+- added `group_fleet`, `group_year`, `group_flag`, and `group_month`
+  functions to the `catcheffort_byregion` function, these are optional
+  arguments that allow the separation of certain groupings (e.g., if you
+  want to get the catch for a given fleet within a assesment region)
 
 ## fishextract 1.2.0
 

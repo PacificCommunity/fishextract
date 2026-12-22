@@ -14,6 +14,10 @@ catcheffort_byregion(
   crs = 4326,
   cell_size = NULL,
   show_plot = FALSE,
+  group_year = FALSE,
+  group_month = TRUE,
+  group_flag = TRUE,
+  group_fleet = TRUE,
   ...
 )
 ```
@@ -54,6 +58,26 @@ catcheffort_byregion(
 
   Logical. If `TRUE`, prints a map of the aggregated catch overlaid with
   the assessment regions before aggregating. Defaults to `FALSE`.
+
+- group_year:
+
+  Logical. If `FALSE`, aggregated catch value is separated by year.
+  Defaults to `FALSE`.
+
+- group_month:
+
+  Logical. If `FALSE`, aggregated catch value remain separated by month.
+  Defaults to `TRUE`.
+
+- group_flag:
+
+  Logical. If `FALSE`, aggregated catch value remain separated by flag.
+  Defaults to `TRUE`.
+
+- group_fleet:
+
+  Logical. If `FALSE`, aggregated catch value remain separated by fleet.
+  Defaults to `TRUE`.
 
 - ...:
 

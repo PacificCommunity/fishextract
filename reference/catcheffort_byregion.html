@@ -74,6 +74,10 @@ combination are retained with zeros, so the output is a complete grid.</p>
 <span>  crs <span class="op">=</span> <span class="fl">4326</span>,</span>
 <span>  cell_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_plot <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  group_year <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  group_month <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  group_flag <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  group_fleet <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -112,6 +116,26 @@ would be 10x10 degrees.)</p></dd>
 <dd><p>Logical. If <code>TRUE</code>, prints a map of the aggregated catch
 overlaid with the assessment regions before aggregating. Defaults to
 <code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-group-year">group_year<a class="anchor" aria-label="anchor" href="#arg-group-year"></a></dt>
+<dd><p>Logical. If <code>FALSE</code>, aggregated catch value is separated by year. Defaults to
+<code>FALSE</code>.</p></dd>
+
+
+<dt id="arg-group-month">group_month<a class="anchor" aria-label="anchor" href="#arg-group-month"></a></dt>
+<dd><p>Logical. If <code>FALSE</code>, aggregated catch value remain separated by month. Defaults to
+<code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-group-flag">group_flag<a class="anchor" aria-label="anchor" href="#arg-group-flag"></a></dt>
+<dd><p>Logical. If <code>FALSE</code>, aggregated catch value remain separated by flag. Defaults to
+<code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-group-fleet">group_fleet<a class="anchor" aria-label="anchor" href="#arg-group-fleet"></a></dt>
+<dd><p>Logical. If <code>FALSE</code>, aggregated catch value remain separated by fleet. Defaults to
+<code>TRUE</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
