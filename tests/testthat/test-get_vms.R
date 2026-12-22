@@ -2,27 +2,26 @@ skip_on_ci()
 
 expected_col_names <-
   c(
-    "vms_trip_id",
     "vessel_id",
-    "departure_date",
-    "return_date",
-    "departure_port_id",
-    "return_port_id",
+    "vessel_name",
+    "gear_code",
+    "lat",
+    "lon360",
+    "datetime",
+    "activity_code",
     "eez_code",
-    "year",
-    "day_at_sea",
-    "day_fishing",
-    "month",
-    "rfmo",
-    "non_fishing_period_applied",
     "flag_code",
     "data_source"
   )
 
 
 test_that("vms extracts for a given flag", {
-  res1 <- get_vms(flag = "FJ")
-  res2 <- get_vms(flag = c("FJ", "TO"))
+  res1 <- get_vms(flag = "FJ", date_min = "2022-01-01", date_max = "2024-12-31")
+  res2 <- get_vms(
+    flag = c("FJ", "TO"),
+    date_min = "2022-01-01",
+    date_max = "2024-12-31"
+  )
   expect_s3_class(res1, "tbl_df")
   expect_s3_class(res1, "tbl")
   expect_s3_class(res1, "data.frame")

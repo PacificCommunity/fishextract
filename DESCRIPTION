@@ -1,6 +1,6 @@
 Package: fishextract
 Title: Common data extraction and visualisation functions for OFP data
-Version: 1.1.0.9000
+Version: 1.2.0
 Authors@R:
     person("Freddie", "Heather", , "freddieh@spc.int", role = c("aut", "cre"))
 Description: `fishextract` aims to simplify, document, and automate some
@@ -27,9 +27,10 @@ Imports:
     sf,
     stringr,
     tibble,
-    tidyr, 
+    tidyr,
     maps,
-    cli
+    cli,
+    plotly
 Suggests: 
     duckdb,
     knitr,
