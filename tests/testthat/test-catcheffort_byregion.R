@@ -60,6 +60,7 @@ expected_colnames <-
     "sp_code",
     "gear_code",
     "school_name",
+    "year",
     "catch_mt",
     "days_n",
     "sets_n",
