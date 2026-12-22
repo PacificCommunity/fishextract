@@ -1,10 +1,17 @@
 # fishextract (development version)
 
+## New features
+
+* updated `get_vms` so that it actually returns the tracks for a given vessel or trip, rather than just the trip information.
+* added `plot_vms` function to generate visualisation of vms track, this includes an interactive mapping feature - using the argument `interative = TRUE`
+
 # fishextract 1.1.0
 
 ## New features
 
 * Added ability to extract aggregated catch and effort data separated by school
+
+# fishextract 1.0.0
 
 ## Breaking changes
 

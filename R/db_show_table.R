@@ -18,7 +18,7 @@
 #' }
 #'
 #' @noRd
-db_show_table <- function(schema, table, n_rows = 10) {
+db_show_table <- function(schema, table, n_rows = 10, ...) {
   # i removed the db_list_tables function, so this will no longer work:
   # if (!table %in% db_list_tables(schema = schema)) {
   #   stop(glue::glue("table ('{table}') not in schema ('{schema}')"))
@@ -36,5 +36,5 @@ db_show_table <- function(schema, table, n_rows = 10) {
   FROM {schema}.{table}
   "
   ) |>
-    db_query()
+    db_query(...)
 }

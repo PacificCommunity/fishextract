@@ -21,6 +21,17 @@
   glue::glue("{column} {option} {.Rstr_to_SQLstring(x)}")
 }
 
+
+.sql_filter_between <- function(column, x, y, exclude = FALSE) {
+  if (is.null(x)) {
+    return("1 = 1")
+  }
+  option <- if (exclude) "NOT BETWEEN" else "BETWEEN"
+  glue::glue(
+    "{column} {option} {.Rstr_to_SQLstring(x)} AND {.Rstr_to_SQLstring(y)}"
+  )
+}
+
 #' Convert a vector to a SQL string
 #'
 #' Sorts a character vector and collapses it into a single string formatted
