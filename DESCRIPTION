@@ -27,9 +27,10 @@ Imports:
     sf,
     stringr,
     tibble,
-    tidyr, 
+    tidyr,
     maps,
-    cli
+    cli,
+    plotly
 Suggests: 
     duckdb,
     knitr,

@@ -4,42 +4,39 @@
 \alias{get_vms}
 \title{Get VMS trip and effort data}
 \usage{
-get_vms(year = NULL, flag = NULL, exclude_flag = NULL, show_sql = FALSE, ...)
+get_vms(
+  flag = NULL,
+  date_min = "1900-01-01",
+  date_max = "2099-12-31",
+  eez = NULL,
+  gear = NULL,
+  vessel_id = NULL,
+  trip_id = NULL,
+  exclude_flag = NULL,
+  show_sql = FALSE
+)
 }
 \arguments{
-\item{year}{Optional numeric vector of years to include (matched against the
-effort \code{year}). Defaults to \code{NULL} (all years).}
-
 \item{flag}{Optional character vector of flag codes to include. Defaults to
 \code{NULL} (all flags).}
+
+\item{date_min}{Optional minimum date filter for VMS track. Date in the format of YYYY-MM-DD.}
+
+\item{date_max}{Optional maximum date filter for VMS track. Date in the format of YYYY-MM-DD.}
+
+\item{eez}{Optional character vector of eez codes to include.}
+
+\item{gear}{Optional. Filter for gear type, based on the gear that is registered to the vessel.}
+
+\item{vessel_id}{Optional (but recommended) character vector of vessel_id values to include.}
+
+\item{trip_id}{Optional character vector of trip_id values to include.}
 
 \item{exclude_flag}{Optional character vector of flag codes to exclude.
 Defaults to \code{NULL} (no exclusions).}
 
 \item{show_sql}{Logical. If \code{TRUE}, the cleaned SQL query is displayed
 before it is run. The query is still executed. Defaults to \code{FALSE}.}
-
-\item{...}{Currently unused.}
-}
-\value{
-A tibble with one row per trip-effort record and the columns:
-\describe{
-\item{vms_trip_id}{Unique VMS trip identifier.}
-\item{vessel_id}{Unique vessel identifier.}
-\item{departure_date, return_date}{Trip departure and return dates.}
-\item{departure_port_id, return_port_id}{Departure and return port
-unique identifiers.}
-\item{eez_code}{EEZ in which the effort occurred.}
-\item{year, month}{Year and month of the effort.}
-\item{day_at_sea}{Days at sea.}
-\item{day_fishing}{Days spent fishing or searching (need to confirm that this includes searching).}
-\item{rfmo}{Regional fisheries management organisation area code (value of 1 or 3).}
-\item{non_fishing_period_applied}{Whether a non-fishing period was
-applied to the record.}
-\item{flag_code}{Flag of the vessel at the time of departure.}
-\item{data_source}{Constant \code{"vms"}, for identifying the source when
-combined with other datasets.}
-}
 }
 \description{
 Extracts Vessel Monitoring System (VMS) trips joined to their effort
