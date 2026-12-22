@@ -15,7 +15,7 @@ trip is returned."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">fishextract</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -74,21 +74,50 @@ trip is returned.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">get_vms</span><span class="op">(</span>year <span class="op">=</span> <span class="cn">NULL</span>, flag <span class="op">=</span> <span class="cn">NULL</span>, exclude_flag <span class="op">=</span> <span class="cn">NULL</span>, show_sql <span class="op">=</span> <span class="cn">FALSE</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">get_vms</span><span class="op">(</span></span>
+<span>  flag <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  date_min <span class="op">=</span> <span class="st">"1900-01-01"</span>,</span>
+<span>  date_max <span class="op">=</span> <span class="st">"2099-12-31"</span>,</span>
+<span>  eez <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  gear <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  vessel_id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  trip_id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  exclude_flag <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  show_sql <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
     <h2 id="arguments">Arguments<a class="anchor" aria-label="anchor" href="#arguments"></a></h2>
 
 
-<dl><dt id="arg-year">year<a class="anchor" aria-label="anchor" href="#arg-year"></a></dt>
-<dd><p>Optional numeric vector of years to include (matched against the
-effort <code>year</code>). Defaults to <code>NULL</code> (all years).</p></dd>
-
-
-<dt id="arg-flag">flag<a class="anchor" aria-label="anchor" href="#arg-flag"></a></dt>
+<dl><dt id="arg-flag">flag<a class="anchor" aria-label="anchor" href="#arg-flag"></a></dt>
 <dd><p>Optional character vector of flag codes to include. Defaults to
 <code>NULL</code> (all flags).</p></dd>
+
+
+<dt id="arg-date-min">date_min<a class="anchor" aria-label="anchor" href="#arg-date-min"></a></dt>
+<dd><p>Optional minimum date filter for VMS track. Date in the format of YYYY-MM-DD.</p></dd>
+
+
+<dt id="arg-date-max">date_max<a class="anchor" aria-label="anchor" href="#arg-date-max"></a></dt>
+<dd><p>Optional maximum date filter for VMS track. Date in the format of YYYY-MM-DD.</p></dd>
+
+
+<dt id="arg-eez">eez<a class="anchor" aria-label="anchor" href="#arg-eez"></a></dt>
+<dd><p>Optional character vector of eez codes to include.</p></dd>
+
+
+<dt id="arg-gear">gear<a class="anchor" aria-label="anchor" href="#arg-gear"></a></dt>
+<dd><p>Optional. Filter for gear type, based on the gear that is registered to the vessel.</p></dd>
+
+
+<dt id="arg-vessel-id">vessel_id<a class="anchor" aria-label="anchor" href="#arg-vessel-id"></a></dt>
+<dd><p>Optional (but recommended) character vector of vessel_id values to include.</p></dd>
+
+
+<dt id="arg-trip-id">trip_id<a class="anchor" aria-label="anchor" href="#arg-trip-id"></a></dt>
+<dd><p>Optional character vector of trip_id values to include.</p></dd>
 
 
 <dt id="arg-exclude-flag">exclude_flag<a class="anchor" aria-label="anchor" href="#arg-exclude-flag"></a></dt>
@@ -99,53 +128,6 @@ Defaults to <code>NULL</code> (no exclusions).</p></dd>
 <dt id="arg-show-sql">show_sql<a class="anchor" aria-label="anchor" href="#arg-show-sql"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, the cleaned SQL query is displayed
 before it is run. The query is still executed. Defaults to <code>FALSE</code>.</p></dd>
-
-
-<dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Currently unused.</p></dd>
-
-</dl></div>
-    <div class="section level2">
-    <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with one row per trip-effort record and the columns:</p><dl><dt>vms_trip_id</dt>
-<dd><p>Unique VMS trip identifier.</p></dd>
-
-<dt>vessel_id</dt>
-<dd><p>Unique vessel identifier.</p></dd>
-
-<dt>departure_date, return_date</dt>
-<dd><p>Trip departure and return dates.</p></dd>
-
-<dt>departure_port_id, return_port_id</dt>
-<dd><p>Departure and return port
-unique identifiers.</p></dd>
-
-<dt>eez_code</dt>
-<dd><p>EEZ in which the effort occurred.</p></dd>
-
-<dt>year, month</dt>
-<dd><p>Year and month of the effort.</p></dd>
-
-<dt>day_at_sea</dt>
-<dd><p>Days at sea.</p></dd>
-
-<dt>day_fishing</dt>
-<dd><p>Days spent fishing or searching (need to confirm that this includes searching).</p></dd>
-
-<dt>rfmo</dt>
-<dd><p>Regional fisheries management organisation area code (value of 1 or 3).</p></dd>
-
-<dt>non_fishing_period_applied</dt>
-<dd><p>Whether a non-fishing period was
-applied to the record.</p></dd>
-
-<dt>flag_code</dt>
-<dd><p>Flag of the vessel at the time of departure.</p></dd>
-
-<dt>data_source</dt>
-<dd><p>Constant <code>"vms"</code>, for identifying the source when
-combined with other datasets.</p></dd>
-
 
 </dl></div>
 
