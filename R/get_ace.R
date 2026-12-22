@@ -5,26 +5,26 @@
 #' all values for that field are included.
 #'
 #' @param ocean Character vector of ocean codes to filter on (e.g. `"WX"`),
-#'   or `NULL` to include all oceans. Ignored when `ungroup_eez = TRUE`.
+#'   or `NULL` to include all oceans. Ignored when `group_eez = FALSE`.
 #'   Default = `"WX"`.
 #' @param year Numeric or character vector of years (e.g. `2024:2025`), or
 #'   `NULL` (default) for all years.
 #' @param flag,fleet,gear,species Character vectors of codes to filter on, or
 #'   `NULL` (default) to include all.
 #' @param eez Character vector of EEZ codes to filter on. Only used when
-#'   `ungroup_eez = TRUE`.
+#'   `group_eez = FALSE`.
 #' @param in_archipelagic Logical. If `TRUE`, keep archipelagic waters only;
 #'   if `FALSE`, exclude them. `NULL` (default) applies no filter. Uses the
 #'   ACE-by-EEZ tables, which involve raising assumptions.
 #' @param exclude_flag,exclude_fleet,exclude_gear,exclude_species,exclude_eez
 #'   Character vectors of codes to exclude. `exclude_eez` is only used when
-#'   `ungroup_eez = TRUE`. Default = `NULL`.
+#'   `group_eez = FALSE`. Default = `NULL`.
 #' @param group_flags,group_fleets,group_gears,group_species Logical. If
 #'   `TRUE`, catch is combined across all values of that field and the column
 #'   is omitted from the output. Defaults: `group_fleets = TRUE`, others
 #'   `FALSE`.
-#' @param ungroup_eez Logical. If `TRUE`, catch is returned by the EEZ in which
-#'   it occurred (`eez_code`) rather than by ocean. Default = `FALSE`.
+#' @param group_eez Logical. If `FALSE`, catch is returned by the EEZ in which
+#'   it occurred (`eez_code`) rather than by ocean. Default = `TRUE`.
 #' @param show_sql Logical. If `TRUE`, prints the SQL used to extract the data.
 #'
 #' @return A [tibble::tibble()] with one row per unique combination of the
@@ -51,7 +51,7 @@
 #' get_ace(ocean = NULL)
 #'
 #' # Catch by EEZ, combined across gears
-#' get_ace(ungroup_eez = TRUE, group_gears = TRUE, year = 2024)
+#' get_ace(group_eez = FALSE, group_gears = TRUE, year = 2024)
 #' }
 #'
 #' @export
@@ -73,7 +73,7 @@ get_ace <- function(
   group_fleets = TRUE,
   group_gears = FALSE,
   group_species = FALSE,
-  ungroup_eez = FALSE,
+  group_eez = TRUE,
   show_sql = FALSE
 ) {
   # `missing()` must be checked before `ocean` is used or modified
@@ -85,16 +85,16 @@ get_ace <- function(
     rlang::is_bool(group_fleets),
     rlang::is_bool(group_gears),
     rlang::is_bool(group_species),
-    rlang::is_bool(ungroup_eez),
+    rlang::is_bool(group_eez),
     rlang::is_bool(show_sql),
     is.null(in_archipelagic) || rlang::is_bool(in_archipelagic)
   )
 
-  if (ungroup_eez && ocean_supplied) {
-    message("Note: `ocean` is ignored when `ungroup_eez = TRUE`.")
+  if (!group_eez && ocean_supplied) {
+    message("Note: `ocean` is ignored when `group_eez = FALSE`.")
   }
-  if (!ungroup_eez && !(is.null(eez) && is.null(exclude_eez))) {
-    warning("`eez` and `exclude_eez` are ignored when `ungroup_eez = FALSE`.")
+  if (group_eez && !(is.null(eez) && is.null(exclude_eez))) {
+    warning("`eez` and `exclude_eez` are ignored when `group_eez = TRUE`.")
   }
   if (!is.null(in_archipelagic)) {
     message(
@@ -103,7 +103,7 @@ get_ace <- function(
     )
   }
 
-  use_eez_table <- ungroup_eez || !is.null(in_archipelagic)
+  use_eez_table <- !group_eez || !is.null(in_archipelagic)
   abbr <- if (use_eez_table) "_EZ" else ""
 
   all_cols <- c(
@@ -117,10 +117,10 @@ get_ace <- function(
     year = "YY"
   )
   keep <- c(
-    ocean_code = !ungroup_eez,
+    ocean_code = group_eez,
     flag_code = !group_flags,
     fleet_code = !group_fleets,
-    eez_code = ungroup_eez,
+    eez_code = !group_eez,
     in_arch = !is.null(in_archipelagic),
     gear_code = !group_gears,
     sp_code = !group_species,
@@ -142,19 +142,19 @@ get_ace <- function(
   }
 
   filters <- c(
-    .sql_filter("OCEAN_CODE", if (!ungroup_eez) ocean),
+    .sql_filter("OCEAN_CODE", if (group_eez) ocean),
     .sql_filter("YY", year),
     .sql_filter("FLAG_CODE", flag),
     .sql_filter("FLEET_CODE", fleet),
     .sql_filter("GEAR_CODE", gear),
     .sql_filter("SP_CODE", species),
-    .sql_filter("EEZ_CODE", if (ungroup_eez) eez),
+    .sql_filter("EEZ_CODE", if (group_eez) eez),
     .sql_filter("in_arch", arch),
     .sql_filter("FLAG_CODE", exclude_flag, exclude = TRUE),
     .sql_filter("FLEET_CODE", exclude_fleet, exclude = TRUE),
     .sql_filter("GEAR_CODE", exclude_gear, exclude = TRUE),
     .sql_filter("SP_CODE", exclude_species, exclude = TRUE),
-    .sql_filter("EEZ_CODE", if (ungroup_eez) exclude_eez, exclude = TRUE)
+    .sql_filter("EEZ_CODE", if (group_eez) exclude_eez, exclude = TRUE)
   )
   where_sql <- paste("AND", filters, collapse = "\n    ")
 
