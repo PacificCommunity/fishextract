@@ -10,6 +10,10 @@ catcheffort_byregion(
   crs = 4326,
   cell_size = NULL,
   show_plot = FALSE,
+  group_year = FALSE,
+  group_month = TRUE,
+  group_flag = TRUE,
+  group_fleet = TRUE,
   ...
 )
 }
@@ -35,6 +39,18 @@ would be 10x10 degrees.)}
 \item{show_plot}{Logical. If \code{TRUE}, prints a map of the aggregated catch
 overlaid with the assessment regions before aggregating. Defaults to
 \code{FALSE}.}
+
+\item{group_year}{Logical. If \code{FALSE}, aggregated catch value is separated by year. Defaults to
+\code{FALSE}.}
+
+\item{group_month}{Logical. If \code{FALSE}, aggregated catch value remain separated by month. Defaults to
+\code{TRUE}.}
+
+\item{group_flag}{Logical. If \code{FALSE}, aggregated catch value remain separated by flag. Defaults to
+\code{TRUE}.}
+
+\item{group_fleet}{Logical. If \code{FALSE}, aggregated catch value remain separated by fleet. Defaults to
+\code{TRUE}.}
 
 \item{...}{Additional arguments passed to \code{\link[=plot_aggregate]{plot_aggregate()}} when
 \code{show_plot = TRUE}, for example \code{facet_by = gear_code}. Ignored otherwise.}

@@ -38,6 +38,14 @@
 #' @param show_plot Logical. If `TRUE`, prints a map of the aggregated catch
 #'   overlaid with the assessment regions before aggregating. Defaults to
 #'   `FALSE`.
+#' @param group_year Logical. If `FALSE`, aggregated catch value is separated by year. Defaults to
+#'   `FALSE`.
+#' @param group_month Logical. If `FALSE`, aggregated catch value remain separated by month. Defaults to
+#'   `TRUE`.
+#' @param group_flag Logical. If `FALSE`, aggregated catch value remain separated by flag. Defaults to
+#'   `TRUE`.
+#' @param group_fleet Logical. If `FALSE`, aggregated catch value remain separated by fleet. Defaults to
+#'   `TRUE`.
 #' @param ... Additional arguments passed to [plot_aggregate()] when
 #'   `show_plot = TRUE`, for example `facet_by = gear_code`. Ignored otherwise.
 #'
@@ -85,6 +93,10 @@ catcheffort_byregion <- function(
   crs = 4326,
   cell_size = NULL,
   show_plot = FALSE,
+  group_year = FALSE,
+  group_month = TRUE,
+  group_flag = TRUE,
+  group_fleet = TRUE,
   ...
 ) {
   if (show_plot) {
@@ -129,6 +141,14 @@ catcheffort_byregion <- function(
       .by = c(
         "region_id",
         if ("sp_code" %in% colnames(catcheffort)) "sp_code",
+        if ("year" %in% colnames(catcheffort) && !group_year) "year",
+        if ("month" %in% colnames(catcheffort) && !group_month) "month",
+        if ("flag_code" %in% colnames(catcheffort) && !group_flag) {
+          "flag_code"
+        },
+        if ("fleet_code" %in% colnames(catcheffort) && !group_fleet) {
+          "fleet_code"
+        },
         if ("school_name" %in% colnames(catcheffort)) "school_name",
         "gear_code"
       )
