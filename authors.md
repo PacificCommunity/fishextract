@@ -7,13 +7,13 @@
 ## Citation
 
 Heather F (2026). *fishextract: Common data extraction and visualisation
-functions for OFP data*. R package version 1.2.0,
+functions for OFP data*. R package version 1.1.0.9000,
 <https://pacificcommunity.github.io/fishextract/>.
 
     @Manual{,
       title = {fishextract: Common data extraction and visualisation functions for OFP data},
       author = {Freddie Heather},
       year = {2026},
-      note = {R package version 1.2.0},
+      note = {R package version 1.1.0.9000},
       url = {https://pacificcommunity.github.io/fishextract/},
     }

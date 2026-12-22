@@ -9,53 +9,20 @@ arguments, every trip is returned.
 ## Usage
 
 ``` r
-get_vms(
-  flag = NULL,
-  date_min = "1900-01-01",
-  date_max = "2099-12-31",
-  eez = NULL,
-  gear = NULL,
-  vessel_id = NULL,
-  trip_id = NULL,
-  exclude_flag = NULL,
-  show_sql = FALSE
-)
+get_vms(year = NULL, flag = NULL, exclude_flag = NULL, show_sql = FALSE, ...)
 ```
 
 ## Arguments
+
+- year:
+
+  Optional numeric vector of years to include (matched against the
+  effort `year`). Defaults to `NULL` (all years).
 
 - flag:
 
   Optional character vector of flag codes to include. Defaults to `NULL`
   (all flags).
-
-- date_min:
-
-  Optional minimum date filter for VMS track. Date in the format of
-  YYYY-MM-DD.
-
-- date_max:
-
-  Optional maximum date filter for VMS track. Date in the format of
-  YYYY-MM-DD.
-
-- eez:
-
-  Optional character vector of eez codes to include.
-
-- gear:
-
-  Optional. Filter for gear type, based on the gear that is registered
-  to the vessel.
-
-- vessel_id:
-
-  Optional (but recommended) character vector of vessel_id values to
-  include.
-
-- trip_id:
-
-  Optional character vector of trip_id values to include.
 
 - exclude_flag:
 
@@ -66,3 +33,62 @@ get_vms(
 
   Logical. If `TRUE`, the cleaned SQL query is displayed before it is
   run. The query is still executed. Defaults to `FALSE`.
+
+- ...:
+
+  Currently unused.
+
+## Value
+
+A tibble with one row per trip-effort record and the columns:
+
+- vms_trip_id:
+
+  Unique VMS trip identifier.
+
+- vessel_id:
+
+  Unique vessel identifier.
+
+- departure_date, return_date:
+
+  Trip departure and return dates.
+
+- departure_port_id, return_port_id:
+
+  Departure and return port unique identifiers.
+
+- eez_code:
+
+  EEZ in which the effort occurred.
+
+- year, month:
+
+  Year and month of the effort.
+
+- day_at_sea:
+
+  Days at sea.
+
+- day_fishing:
+
+  Days spent fishing or searching (need to confirm that this includes
+  searching).
+
+- rfmo:
+
+  Regional fisheries management organisation area code (value of 1 or
+  3).
+
+- non_fishing_period_applied:
+
+  Whether a non-fishing period was applied to the record.
+
+- flag_code:
+
+  Flag of the vessel at the time of departure.
+
+- data_source:
+
+  Constant `"vms"`, for identifying the source when combined with other
+  datasets.
