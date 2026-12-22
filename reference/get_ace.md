@@ -25,7 +25,7 @@ get_ace(
   group_fleets = TRUE,
   group_gears = FALSE,
   group_species = FALSE,
-  ungroup_eez = FALSE,
+  group_eez = TRUE,
   show_sql = FALSE
 )
 ```
@@ -35,7 +35,7 @@ get_ace(
 - ocean:
 
   Character vector of ocean codes to filter on (e.g. `"WX"`), or `NULL`
-  to include all oceans. Ignored when `ungroup_eez = TRUE`. Default =
+  to include all oceans. Ignored when `group_eez = FALSE`. Default =
   `"WX"`.
 
 - year:
@@ -51,7 +51,7 @@ get_ace(
 - eez:
 
   Character vector of EEZ codes to filter on. Only used when
-  `ungroup_eez = TRUE`.
+  `group_eez = FALSE`.
 
 - in_archipelagic:
 
@@ -63,7 +63,7 @@ get_ace(
   exclude_eez:
 
   Character vectors of codes to exclude. `exclude_eez` is only used when
-  `ungroup_eez = TRUE`. Default = `NULL`.
+  `group_eez = FALSE`. Default = `NULL`.
 
 - group_flags, group_fleets, group_gears, group_species:
 
@@ -71,10 +71,10 @@ get_ace(
   and the column is omitted from the output. Defaults:
   `group_fleets = TRUE`, others `FALSE`.
 
-- ungroup_eez:
+- group_eez:
 
-  Logical. If `TRUE`, catch is returned by the EEZ in which it occurred
-  (`eez_code`) rather than by ocean. Default = `FALSE`.
+  Logical. If `FALSE`, catch is returned by the EEZ in which it occurred
+  (`eez_code`) rather than by ocean. Default = `TRUE`.
 
 - show_sql:
 
@@ -111,6 +111,6 @@ get_ace(
 get_ace(ocean = NULL)
 
 # Catch by EEZ, combined across gears
-get_ace(ungroup_eez = TRUE, group_gears = TRUE, year = 2024)
+get_ace(group_eez = FALSE, group_gears = TRUE, year = 2024)
 } # }
 ```

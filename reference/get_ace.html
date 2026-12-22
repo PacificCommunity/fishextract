@@ -86,7 +86,7 @@ all values for that field are included.</p>
 <span>  group_fleets <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  group_gears <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  group_species <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  ungroup_eez <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  group_eez <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  show_sql <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -97,7 +97,7 @@ all values for that field are included.</p>
 
 <dl><dt id="arg-ocean">ocean<a class="anchor" aria-label="anchor" href="#arg-ocean"></a></dt>
 <dd><p>Character vector of ocean codes to filter on (e.g. <code>"WX"</code>),
-or <code>NULL</code> to include all oceans. Ignored when <code>ungroup_eez = TRUE</code>.
+or <code>NULL</code> to include all oceans. Ignored when <code>group_eez = FALSE</code>.
 Default = <code>"WX"</code>.</p></dd>
 
 
@@ -113,7 +113,7 @@ Default = <code>"WX"</code>.</p></dd>
 
 <dt id="arg-eez">eez<a class="anchor" aria-label="anchor" href="#arg-eez"></a></dt>
 <dd><p>Character vector of EEZ codes to filter on. Only used when
-<code>ungroup_eez = TRUE</code>.</p></dd>
+<code>group_eez = FALSE</code>.</p></dd>
 
 
 <dt id="arg-in-archipelagic">in_archipelagic<a class="anchor" aria-label="anchor" href="#arg-in-archipelagic"></a></dt>
@@ -124,7 +124,7 @@ ACE-by-EEZ tables, which involve raising assumptions.</p></dd>
 
 <dt id="arg-exclude-flag-exclude-fleet-exclude-gear-exclude-species-exclude-eez">exclude_flag, exclude_fleet, exclude_gear, exclude_species, exclude_eez<a class="anchor" aria-label="anchor" href="#arg-exclude-flag-exclude-fleet-exclude-gear-exclude-species-exclude-eez"></a></dt>
 <dd><p>Character vectors of codes to exclude. <code>exclude_eez</code> is only used when
-<code>ungroup_eez = TRUE</code>. Default = <code>NULL</code>.</p></dd>
+<code>group_eez = FALSE</code>. Default = <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-group-flags-group-fleets-group-gears-group-species">group_flags, group_fleets, group_gears, group_species<a class="anchor" aria-label="anchor" href="#arg-group-flags-group-fleets-group-gears-group-species"></a></dt>
@@ -134,9 +134,9 @@ is omitted from the output. Defaults: <code>group_fleets = TRUE</code>, others
 <code>FALSE</code>.</p></dd>
 
 
-<dt id="arg-ungroup-eez">ungroup_eez<a class="anchor" aria-label="anchor" href="#arg-ungroup-eez"></a></dt>
-<dd><p>Logical. If <code>TRUE</code>, catch is returned by the EEZ in which
-it occurred (<code>eez_code</code>) rather than by ocean. Default = <code>FALSE</code>.</p></dd>
+<dt id="arg-group-eez">group_eez<a class="anchor" aria-label="anchor" href="#arg-group-eez"></a></dt>
+<dd><p>Logical. If <code>FALSE</code>, catch is returned by the EEZ in which
+it occurred (<code>eez_code</code>) rather than by ocean. Default = <code>TRUE</code>.</p></dd>
 
 
 <dt id="arg-show-sql">show_sql<a class="anchor" aria-label="anchor" href="#arg-show-sql"></a></dt>
@@ -172,7 +172,7 @@ condition for any input, including <code>NULL</code> (e.g. <code>"1 = 1"</code>)
 <span class="r-in"><span><span class="fu">get_ace</span><span class="op">(</span>ocean <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Catch by EEZ, combined across gears</span></span></span>
-<span class="r-in"><span><span class="fu">get_ace</span><span class="op">(</span>ungroup_eez <span class="op">=</span> <span class="cn">TRUE</span>, group_gears <span class="op">=</span> <span class="cn">TRUE</span>, year <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">get_ace</span><span class="op">(</span>group_eez <span class="op">=</span> <span class="cn">FALSE</span>, group_gears <span class="op">=</span> <span class="cn">TRUE</span>, year <span class="op">=</span> <span class="fl">2024</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

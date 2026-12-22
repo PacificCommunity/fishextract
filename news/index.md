@@ -2,6 +2,11 @@
 
 ## fishextract (development version)
 
+#### Minor changes
+
+- changed the `ungroup_eez` arugment to `group_eez` to keep consistent
+  with the other grouping argument naming conventions
+
 ## fishextract 1.2.0
 
 ### New features
