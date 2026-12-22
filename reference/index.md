@@ -76,7 +76,5 @@
   : PLot Pacific Statistical Region Lines to a Map
 - [`plot_timeseries()`](https://pacificcommunity.github.io/fishextract/reference/plot_timeseries.md)
   : Plot a timeseries from a given data extract
-- [`plot_vms()`](https://pacificcommunity.github.io/fishextract/reference/plot_vms.md)
-  : Visualise a VMS track
 - [`theme_fishextract()`](https://pacificcommunity.github.io/fishextract/reference/theme_fishextract.md)
   : Package plotting theme
