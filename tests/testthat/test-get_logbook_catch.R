@@ -169,15 +169,43 @@ test_that("show_sql controls whether .clean_sql() is called", {
   expect_true(called)
 })
 
+res1 <- get_logbook_catch(flag = "US", gear = "L", year = 2020:2021)
+res2 <- get_logbook_catch(
+  flag = "US",
+  gear = "L",
+  year = 2020:2021,
+  fleet = "AS"
+)
+
+expected_colnames <- c(
+  "flag_code",
+  "fleet_code",
+  "year",
+  "date",
+  "vessel_id",
+  "vessel_name",
+  "gear_code",
+  "sp_code",
+  "catch_mt",
+  "catch_n",
+  "trip_id",
+  "set_id",
+  "activity_name",
+  "lat",
+  "lon360",
+  "eez_code",
+  "data_source"
+)
+
+test_that("extracts data correctly", {
+  expect_s3_class(res1, "tbl_df")
+  expect_s3_class(res2, "tbl_df")
+  expect_equal(colnames(res1), expected_colnames)
+  expect_equal(colnames(res2), expected_colnames)
+})
+
 
 test_that("filter by fleet is working", {
-  res1 <- get_logbook_catch(flag = "US", gear = "L", year = 2020:2021)
-  res2 <- get_logbook_catch(
-    flag = "US",
-    gear = "L",
-    year = 2020:2021,
-    fleet = "AS"
-  )
   res1_filter <- res1 |> dplyr::filter(fleet_code == "AS")
 
   expect_equal(nrow(res1_filter), nrow(res2))
