@@ -41,11 +41,12 @@ expected_colnames <-
     "lat",
     "lon360",
     "latlon_res",
-    "catch_mt",
+    # "catch_mt",
     "vessels_n",
     "days_n",
     "sets_n",
-    "hooks_n"
+    "hooks_n",
+    "catch"
   )
 
 
@@ -61,33 +62,34 @@ test_that("returns a tibble", {
 test_that("has correct columns", {
   expect_named(
     test_extract,
-    c(expected_colnames, "sp_code"),
+    c(expected_colnames),
     ignore.order = TRUE
   )
   expect_named(
     test_extract2,
-    c(expected_colnames, "sp_code"),
+    c(expected_colnames),
     ignore.order = TRUE
   )
   expect_named(
     test_extract_sch,
-    c(expected_colnames, "school_name", "sp_code"),
+    c(expected_colnames, "school_name"),
     ignore.order = TRUE
   )
   expect_named(
     test_extract_sch2,
-    c(expected_colnames, "school_name", "sp_code"),
+    c(expected_colnames, "school_name"),
     ignore.order = TRUE
   )
-  expect_named(
-    test_extract_spp,
-    expected_colnames,
-    ignore.order = TRUE
+
+  expect_in("catch_mt", colnames(test_extract_spp |> tidyr::unnest(catch)))
+  expect_in("catch_mt", colnames(test_extract_spp2 |> tidyr::unnest(catch)))
+  expect_in(
+    c("catch_mt", "sp_code"),
+    colnames(test_extract |> tidyr::unnest(catch))
   )
-  expect_named(
-    test_extract_spp2,
-    expected_colnames,
-    ignore.order = TRUE
+  expect_in(
+    c("catch_mt", "sp_code"),
+    colnames(test_extract2 |> tidyr::unnest(catch))
   )
 })
 

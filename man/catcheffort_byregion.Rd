@@ -56,8 +56,8 @@ overlaid with the assessment regions before aggregating. Defaults to
 \code{show_plot = TRUE}, for example \code{facet_by = gear_code}. Ignored otherwise.}
 }
 \value{
-A tibble with one row per combination of \code{region_id}, \code{sp_code} and
-\code{gear_code}, containing the summed \code{catch_mt}, \code{hooks_n}, \code{vessels_n},
+A nested tibble with one row per combination of \code{region_id}, and
+\code{gear_code}, containing the \code{catch} as a nested list (\code{sp_code} and \code{catch_mt}), \code{hooks_n}, \code{vessels_n},
 \code{days_n} and \code{sets_n}. Combinations with no data are filled with \code{0}.
 }
 \description{
