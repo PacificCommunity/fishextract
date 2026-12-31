@@ -11,6 +11,7 @@ arguments, every trip is returned.
 ``` r
 get_vms(
   flag = NULL,
+  year = NULL,
   date_min = "1900-01-01",
   date_max = "2099-12-31",
   eez = NULL,
@@ -29,15 +30,23 @@ get_vms(
   Optional character vector of flag codes to include. Defaults to `NULL`
   (all flags).
 
+- year:
+
+  Optional (int). Filter for year of trip departure date.
+
 - date_min:
 
-  Optional minimum date filter for VMS track. Date in the format of
-  YYYY-MM-DD.
+  Optional (chr: YYYY-MM-DD). Minimum date filter for VMS track. Note:
+  this filter applies to the date of the VMS track, and therefore may
+  split a trip - if you wish to keep trips whole, you can filter using
+  the `year` argument.
 
 - date_max:
 
-  Optional maximum date filter for VMS track. Date in the format of
-  YYYY-MM-DD.
+  Optional (chr: YYYY-MM-DD). Maximum date filter for VMS track. Note:
+  this filter applies to the date of the VMS track, and therefore may
+  split a trip - if you wish to keep trips whole, you can filter using
+  the `year` argument.
 
 - eez:
 
@@ -45,8 +54,8 @@ get_vms(
 
 - gear:
 
-  Optional. Filter for gear type, based on the gear that is registered
-  to the vessel.
+  Optional (chr). Filter for gear type, based on the gear that is
+  registered to the vessel.
 
 - vessel_id:
 
