@@ -8,9 +8,10 @@
 #'
 #' @param flag Optional character vector of flag codes to include. Defaults to
 #'   `NULL` (all flags).
-#' @param gear Optional. Filter for gear type, based on the gear that is registered to the vessel.
-#' @param date_min Optional minimum date filter for VMS track. Date in the format of YYYY-MM-DD.
-#' @param date_max Optional maximum date filter for VMS track. Date in the format of YYYY-MM-DD.
+#' @param gear Optional (chr). Filter for gear type, based on the gear that is registered to the vessel.
+#' @param year Optional (int). Filter for year of trip departure date.
+#' @param date_min Optional (chr: YYYY-MM-DD). Minimum date filter for VMS track. Note: this filter applies to the date of the VMS track, and therefore may split a trip - if you wish to keep trips whole, you can filter using the `year` argument.
+#' @param date_max Optional (chr: YYYY-MM-DD). Maximum date filter for VMS track. Note: this filter applies to the date of the VMS track, and therefore may split a trip - if you wish to keep trips whole, you can filter using the `year` argument.
 #' @param eez Optional character vector of eez codes to include.
 #' @param vessel_id Optional (but recommended) character vector of vessel_id values to include.
 #' @param trip_id Optional character vector of trip_id values to include.
@@ -23,6 +24,7 @@
 #' @export
 get_vms <- function(
   flag = NULL,
+  year = NULL,
   date_min = "1900-01-01",
   date_max = "2099-12-31",
   eez = NULL,
@@ -39,8 +41,9 @@ get_vms <- function(
     "p.latitude AS lat",
     "p.longitude + CASE WHEN p.longitude < 0 THEN 360 ELSE 0 END AS lon360",
     "p.date_time AS datetime",
+    "YEAR(t.departure_date) AS year",
     "p.activity_code",
-    # "t.vms_trip_id",
+    "e.trip_id AS trip_id",
     # "t.vessel_id",
     # "t.departure_date",
     # "t.return_date",
@@ -57,12 +60,17 @@ get_vms <- function(
   )
 
   joined_tables <- "
-dbo.vms_position p 
- INNER JOIN ref.vessel_instances vi 
+dbo.vms_position p
+  INNER JOIN ref.vessels v
+      ON v.vessel_id = p.vessel_id
+  INNER JOIN ref.vessel_instances vi
       ON vi.vessel_id = p.vessel_id
       AND p.date_time BETWEEN vi.start_date AND vi.calculated_end_date
-  INNER JOIN ref.vessels v 
-      ON v.vessel_id = p.vessel_id
+  INNER JOIN dbo.vms_effort e
+      ON e.vessel_id = p.vessel_id 
+      AND e.date = CAST(p.date_time AS date)
+  INNER JOIN dbo.vms_trip t
+      ON e.trip_id = t.id  
   
   "
   # dbo.vms_trip t
@@ -75,9 +83,10 @@ dbo.vms_position p
   #     ON p.vms_trip_id = t.id
 
   filters <- list(
-    # year = year,
+    `YEAR(t.departure_date)` = year,
     flag_id = flag,
     p.vessel_id = vessel_id,
+    e.trip_id = trip_id,
     p.eez_code = eez,
     v.gear = gear
     # FLEET_CODE = fleet,

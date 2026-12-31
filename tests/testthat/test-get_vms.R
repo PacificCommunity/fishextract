@@ -8,7 +8,9 @@ expected_col_names <-
     "lat",
     "lon360",
     "datetime",
+    "year",
     "activity_code",
+    "trip_id",
     "eez_code",
     "flag_code",
     "data_source"
@@ -34,4 +36,16 @@ test_that("vms extracts for a given flag", {
   expect_true(nrow(res2) > 0)
   expect_equal(unique(res1$flag_code), "FJ")
   expect_equal(sort(unique(res2$flag_code)), c("FJ", "TO"))
+})
+
+
+test_that("vms correctly filters for year", {
+  res1 <- get_vms(flag = "FJ", year = 2019, gear = "S")
+  expect_s3_class(res1, "tbl_df")
+  expect_in(
+    unique(format(as.Date(res1$datetime, format = "%d/%m/%Y"), "%Y")),
+    c(2019, 2020)
+  )
+  expect_equal(unique(res1$year), 2019)
+  expect_equal(unique(res1$flag_code), "FJ")
 })

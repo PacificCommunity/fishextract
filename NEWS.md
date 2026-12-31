@@ -1,5 +1,9 @@
 # fishextract (development version)
 
+### New features
+
+* get_vms() now has a `year` filter, which filters for the year of the departure date. 
+
 ### Minor changes
 
 * changed the `ungroup_eez` arugment to `group_eez` to keep consistent with the other grouping argument naming conventions
