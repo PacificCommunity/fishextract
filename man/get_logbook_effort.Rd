@@ -56,24 +56,6 @@ Queries logbook catch-and-effort tables for one or more gear types and
 returns total effort (as determined by gear) summarised by flag, year, species
 and gear.
 }
-\details{
-For each requested gear, catch is pulled by joining
-\verb{log.trips_*} -> \verb{log.sets_*} -> \verb{log.catch_*} (table suffix set by
-\code{gear_suffix}), restricted to vessel instances active over the trip
-period (via \code{ref.vessel_instances}). Longline (\code{"L"}) catch is queried
-and summed in kilograms (\code{sp_kg}, including discards) since it is
-recorded at that resolution; all other gears are summed directly in
-tonnes (\code{sp_mt}). After all gears are queried and row-bound, any
-\code{sp_kg} totals are converted to tonnes and coalesced into \code{sp_mt},
-and the now-redundant \code{sp_kg} column is dropped.
-}
-\note{
-\code{convert_catch_to_mt()} is defined inside the function but is
-not currently called anywhere in the body — the kg-to-tonnes
-conversion for longline catch is instead handled directly in the
-final \code{dplyr::mutate()} step. Left in place here as-is; flag for
-removal or wiring in if that was the intent.
-}
 \examples{
 \dontrun{
 # All gears, all flags/species/years

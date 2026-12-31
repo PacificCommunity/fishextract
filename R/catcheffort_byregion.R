@@ -138,7 +138,7 @@ catcheffort_byregion <- function(
 
   catch_out <-
     with_region |>
-    tidyr::unnest(catch) |>
+    tidyr::unnest(.data$catch) |>
     dplyr::summarise(
       catch_mt = sum(.data$catch_mt, na.rm = TRUE),
       .by = c(

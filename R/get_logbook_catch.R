@@ -31,24 +31,7 @@
 #'     \item{sp_mt}{Catch, in metric tonnes.}
 #'     \item{GEAR_CODE}{Gear code (`"P"`, `"S"`, `"L"`, or `"T"`).}
 #'   }
-#'
-#' @details
-#' For each requested gear, catch is pulled by joining
-#' `log.trips_*` -> `log.sets_*` -> `log.catch_*` (table suffix set by
-#' `gear_suffix`), restricted to vessel instances active over the trip
-#' period (via `ref.vessel_instances`). Longline (`"L"`) catch is queried
-#' and summed in kilograms (`sp_kg`, including discards) since it is
-#' recorded at that resolution; all other gears are summed directly in
-#' tonnes (`sp_mt`). After all gears are queried and row-bound, any
-#' `sp_kg` totals are converted to tonnes and coalesced into `sp_mt`,
-#' and the now-redundant `sp_kg` column is dropped.
-#'
-#' @note `convert_catch_to_mt()` is defined inside the function but is
-#'   not currently called anywhere in the body — the kg-to-tonnes
-#'   conversion for longline catch is instead handled directly in the
-#'   final `dplyr::mutate()` step. Left in place here as-is; flag for
-#'   removal or wiring in if that was the intent.
-#'
+#
 #' @examples
 #' \dontrun{
 #' # All gears, all flags/species/years
@@ -126,7 +109,7 @@ get_logbook_catch <- function(
       t.log_trip_id AS trip_id,
       s.log_set_id AS set_id,
       r.CODE_DESC AS activity_name,
-      latd,
+      latd AS lat,
       CAST(lond AS DECIMAL(9,6)) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360,
       s.eez_code
     FROM log.trips_{suffix} t

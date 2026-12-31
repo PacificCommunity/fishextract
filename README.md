@@ -154,7 +154,7 @@ agg_cpue <- get_aggregated_catcheffort(
 md2_region <- get_md2_shp(model_id = 130)
 catcheffort_byregion(agg_cpue, md2_region, show_plot = TRUE, facet_by = gear_code)
 ```
-... or you can define your own cusom regions. 
+... or you can define your own custom regions. 
 
 ``` r
 custom_latlons <- 
