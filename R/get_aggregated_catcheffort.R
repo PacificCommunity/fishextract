@@ -57,8 +57,7 @@ get_aggregated_catcheffort <- function(
   show_sql = FALSE,
   ...
 ) {
-  # verify the inputted gear list
-  gear <- match.arg(gear, lookup_gears()$gear_code, several.ok = TRUE)
+  .validate_gear(gear)
 
   # fix at the all table for now
   # can modify function later to extract the higher resoulation for S gear (if required)
