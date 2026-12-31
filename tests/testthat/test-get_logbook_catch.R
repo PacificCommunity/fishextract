@@ -168,3 +168,18 @@ test_that("show_sql controls whether .clean_sql() is called", {
   get_logbook_catch(show_sql = TRUE)
   expect_true(called)
 })
+
+
+test_that("filter by fleet is working", {
+  res1 <- get_logbook_catch(flag = "US", gear = "L", year = 2020:2021)
+  res2 <- get_logbook_catch(
+    flag = "US",
+    gear = "L",
+    year = 2020:2021,
+    fleet = "AS"
+  )
+  res1_filter <- res1 |> dplyr::filter(fleet_code == "AS")
+
+  expect_equal(nrow(res1_filter), nrow(res2))
+  expect_equal(sum(res1_filter$catch_mt), sum(res2$catch_mt))
+})
