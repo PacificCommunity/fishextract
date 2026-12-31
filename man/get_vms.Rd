@@ -6,6 +6,7 @@
 \usage{
 get_vms(
   flag = NULL,
+  year = NULL,
   date_min = "1900-01-01",
   date_max = "2099-12-31",
   eez = NULL,
@@ -20,13 +21,15 @@ get_vms(
 \item{flag}{Optional character vector of flag codes to include. Defaults to
 \code{NULL} (all flags).}
 
-\item{date_min}{Optional minimum date filter for VMS track. Date in the format of YYYY-MM-DD.}
+\item{year}{Optional (int). Filter for year of trip departure date.}
 
-\item{date_max}{Optional maximum date filter for VMS track. Date in the format of YYYY-MM-DD.}
+\item{date_min}{Optional (chr: YYYY-MM-DD). Minimum date filter for VMS track. Note: this filter applies to the date of the VMS track, and therefore may split a trip - if you wish to keep trips whole, you can filter using the \code{year} argument.}
+
+\item{date_max}{Optional (chr: YYYY-MM-DD). Maximum date filter for VMS track. Note: this filter applies to the date of the VMS track, and therefore may split a trip - if you wish to keep trips whole, you can filter using the \code{year} argument.}
 
 \item{eez}{Optional character vector of eez codes to include.}
 
-\item{gear}{Optional. Filter for gear type, based on the gear that is registered to the vessel.}
+\item{gear}{Optional (chr). Filter for gear type, based on the gear that is registered to the vessel.}
 
 \item{vessel_id}{Optional (but recommended) character vector of vessel_id values to include.}
 
