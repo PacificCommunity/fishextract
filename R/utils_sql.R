@@ -82,6 +82,15 @@
   )
 }
 
+# convert list to SQL AND clauses, with optional negation
+.sql_and <- function(include = list(), exclude = list()) {
+  clauses <- c(
+    purrr::imap_chr(include, \(x, col) .sql_filter(col, x)),
+    purrr::imap_chr(exclude, \(x, col) .sql_filter(col, x, exclude = TRUE))
+  )
+  paste0("AND ", clauses[nzchar(clauses)], recycle0 = TRUE, collapse = "\n")
+}
+
 
 .remove_oldname <- function(x) {
   stringr::str_remove(x, "^(.*)\\sAS\\s") |>

@@ -40,7 +40,7 @@ test_that("vms extracts for a given flag", {
 
 
 test_that("vms correctly filters for year", {
-  res1 <- get_vms(flag = "FJ", year = 2019, gear = "S")
+  res1 <- get_vms(flag = "FJ", year = 2019, gear = "L")
   expect_s3_class(res1, "tbl_df")
   expect_in(
     unique(format(as.Date(res1$datetime, format = "%d/%m/%Y"), "%Y")),

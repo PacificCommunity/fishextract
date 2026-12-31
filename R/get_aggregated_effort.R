@@ -66,7 +66,7 @@ get_aggregated_effort <- function(
       if (!group_schools) "r.CODE_DESC AS school_name",
       "CAST(latd AS DECIMAL) AS lat",
       "CAST(lond AS DECIMAL) + CASE WHEN lond < 0 THEN 360 ELSE 0 END AS lon360",
-      "astrat_code AS latlon_res"
+      "CAST(astrat_code AS DECIMAL) AS latlon_res"
     )
 
   effort_columns <- c(

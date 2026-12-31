@@ -49,8 +49,8 @@
 #' @param ... Additional arguments passed to [plot_aggregate()] when
 #'   `show_plot = TRUE`, for example `facet_by = gear_code`. Ignored otherwise.
 #'
-#' @return A tibble with one row per combination of `region_id`, `sp_code` and
-#'   `gear_code`, containing the summed `catch_mt`, `hooks_n`, `vessels_n`,
+#' @return A nested tibble with one row per combination of `region_id`, and
+#'   `gear_code`, containing the `catch` as a nested list (`sp_code` and `catch_mt`), `hooks_n`, `vessels_n`,
 #'   `days_n` and `sets_n`. Combinations with no data are filled with `0`.
 #'
 #' @seealso [get_aggregated_catcheffort()], [as_region()], [get_md2_shp()]
@@ -102,7 +102,9 @@ catcheffort_byregion <- function(
   if (show_plot) {
     print(plot_assessment_region(
       assessment_region,
-      plot = plot_aggregate(catcheffort, ...)
+      plot = catcheffort |>
+        tidyr::unnest(.data$catch) |>
+        plot_aggregate(...)
     ))
   }
 
@@ -136,11 +138,14 @@ catcheffort_byregion <- function(
 
   catch_out <-
     with_region |>
+    tidyr::unnest(catch) |>
     dplyr::summarise(
       catch_mt = sum(.data$catch_mt, na.rm = TRUE),
       .by = c(
         "region_id",
-        if ("sp_code" %in% colnames(catcheffort)) "sp_code",
+        if ("sp_code" %in% unique(unlist(lapply(catcheffort$catch, names)))) {
+          "sp_code"
+        },
         if ("year" %in% colnames(catcheffort) && !group_year) "year",
         if ("month" %in% colnames(catcheffort) && !group_month) "month",
         if ("flag_code" %in% colnames(catcheffort) && !group_flag) {
@@ -158,25 +163,36 @@ catcheffort_byregion <- function(
   effort_out <-
     with_region |>
     dplyr::select(
-      .data$region_id,
-      .data$flag_code,
-      .data$fleet_code,
-      .data$gear_code,
+      "region_id",
+      "flag_code",
+      "fleet_code",
+      "gear_code",
       dplyr::any_of("school_name"),
-      .data$year,
-      .data$month,
-      .data$lon360,
-      .data$lat,
-      .data$hooks_n,
-      .data$days_n,
-      .data$sets_n
+      "year",
+      "month",
+      "lon360",
+      "lat",
+      "hooks_n",
+      "days_n",
+      "sets_n"
     ) |>
     dplyr::distinct() |>
     dplyr::summarise(
-      dplyr::across(c(.data$hooks_n, .data$days_n, .data$sets_n), \(x) {
-        sum(x, na.rm = TRUE)
-      }),
-      .by = c(.data$region_id, .data$gear_code, dplyr::any_of("school_name"))
+      dplyr::across(
+        c("hooks_n", "days_n", "sets_n"),
+        \(x) sum(x, na.rm = TRUE)
+      ),
+      .by = c(
+        "region_id",
+        "gear_code",
+        if ("school_name" %in% colnames(catcheffort)) "school_name",
+        if ("year" %in% colnames(catcheffort) && !group_year) "year",
+        if ("month" %in% colnames(catcheffort) && !group_month) "month",
+        if ("flag_code" %in% colnames(catcheffort) && !group_flag) "flag_code",
+        if ("fleet_code" %in% colnames(catcheffort) && !group_fleet) {
+          "fleet_code"
+        }
+      )
     )
 
   catch_out |>
@@ -185,7 +201,13 @@ catcheffort_byregion <- function(
       by = c(
         "region_id",
         "gear_code",
-        if ("school_name" %in% colnames(catcheffort)) "school_name"
+        if ("school_name" %in% colnames(catcheffort)) "school_name",
+        if ("year" %in% colnames(catcheffort) && !group_year) "year",
+        if ("month" %in% colnames(catcheffort) && !group_month) "month",
+        if ("flag_code" %in% colnames(catcheffort) && !group_flag) "flag_code",
+        if ("fleet_code" %in% colnames(catcheffort) && !group_fleet) {
+          "fleet_code"
+        }
       )
     )
 }
