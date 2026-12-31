@@ -46,5 +46,5 @@ get_weights <- function(
       lon360 = coord_as_decimal(.data$LON_SHORT) |> lon_to_360(),
       .after = "fleet_code"
     ) |>
-    dplyr::select(-c(.data$LAT_SHORT, .data$LON_SHORT))
+    dplyr::select(-c("LAT_SHORT", "LON_SHORT"))
 }

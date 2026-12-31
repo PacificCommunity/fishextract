@@ -58,7 +58,7 @@ plot_vms <- function(
   }
   vms_extract_clean <-
     vms_extract |>
-    tidyr::drop_na(.data$vessel_id, .data$lat, .data$lon360) |>
+    tidyr::drop_na("vessel_id", "lat", "lon360") |>
     dplyr::arrange(.data$datetime) |>
     dplyr::mutate(
       vessel_nickname = glue::glue(
