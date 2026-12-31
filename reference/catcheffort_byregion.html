@@ -145,8 +145,8 @@ overlaid with the assessment regions before aggregating. Defaults to
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with one row per combination of <code>region_id</code>, <code>sp_code</code> and
-<code>gear_code</code>, containing the summed <code>catch_mt</code>, <code>hooks_n</code>, <code>vessels_n</code>,
+    <p>A nested tibble with one row per combination of <code>region_id</code>, and
+<code>gear_code</code>, containing the <code>catch</code> as a nested list (<code>sp_code</code> and <code>catch_mt</code>), <code>hooks_n</code>, <code>vessels_n</code>,
 <code>days_n</code> and <code>sets_n</code>. Combinations with no data are filled with <code>0</code>.</p>
     </div>
     <div class="section level2">

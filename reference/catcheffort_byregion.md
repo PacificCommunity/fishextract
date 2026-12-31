@@ -88,9 +88,10 @@ catcheffort_byregion(
 
 ## Value
 
-A tibble with one row per combination of `region_id`, `sp_code` and
-`gear_code`, containing the summed `catch_mt`, `hooks_n`, `vessels_n`,
-`days_n` and `sets_n`. Combinations with no data are filled with `0`.
+A nested tibble with one row per combination of `region_id`, and
+`gear_code`, containing the `catch` as a nested list (`sp_code` and
+`catch_mt`), `hooks_n`, `vessels_n`, `days_n` and `sets_n`. Combinations
+with no data are filled with `0`.
 
 ## Details
 

@@ -2,12 +2,19 @@
 
 ## fishextract (development version)
 
+#### Breaking changes
+
+- [`get_aggregated_catcheffort()`](https://pacificcommunity.github.io/fishextract/reference/get_aggregated_catcheffort.md)
+  now outputs catch as a nested column within the effort table, this
+  avoids potential duplication of effort (summing up muliple effort
+  values).
+
 #### New features
 
 - get_vms() now has a `year` filter, which filters for the year of the
   departure date.
 
-#### Minor changes
+#### Minor changes (bug fixes and improvements)
 
 - changed the `ungroup_eez` arugment to `group_eez` to keep consistent
   with the other grouping argument naming conventions
