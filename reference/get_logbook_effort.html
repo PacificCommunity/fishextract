@@ -146,26 +146,6 @@ containing:</p><dl><dt>flag_code</dt>
 
 
 </dl></div>
-    <div class="section level2">
-    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>For each requested gear, catch is pulled by joining
-<code>log.trips_*</code> -&gt; <code>log.sets_*</code> -&gt; <code>log.catch_*</code> (table suffix set by
-<code>gear_suffix</code>), restricted to vessel instances active over the trip
-period (via <code>ref.vessel_instances</code>). Longline (<code>"L"</code>) catch is queried
-and summed in kilograms (<code>sp_kg</code>, including discards) since it is
-recorded at that resolution; all other gears are summed directly in
-tonnes (<code>sp_mt</code>). After all gears are queried and row-bound, any
-<code>sp_kg</code> totals are converted to tonnes and coalesced into <code>sp_mt</code>,
-and the now-redundant <code>sp_kg</code> column is dropped.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="note">Note<a class="anchor" aria-label="anchor" href="#note"></a></h2>
-    <p><code>convert_catch_to_mt()</code> is defined inside the function but is
-not currently called anywhere in the body — the kg-to-tonnes
-conversion for longline catch is instead handled directly in the
-final <code><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">dplyr::mutate()</a></code> step. Left in place here as-is; flag for
-removal or wiring in if that was the intent.</p>
-    </div>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>

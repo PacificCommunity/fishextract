@@ -8,6 +8,8 @@
   now outputs catch as a nested column within the effort table, this
   avoids potential duplication of effort (summing up muliple effort
   values).
+- `get_logbook_*()` functions now output a column called `lat` instead
+  of `latd`
 
 #### New features
 
